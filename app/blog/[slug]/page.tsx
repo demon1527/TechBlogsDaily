@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, getPost, posts, symbols, toSlug } from "../../lib/posts";
+import BackButton from "../../components/BackButton";
 import PostCard from "../../components/PostCard";
 import AdSlot from "../../components/AdSlot";
 
@@ -28,6 +29,9 @@ export default async function PostPage({ params }: Props) {
   return (
     <main>
       <article className="post">
+        <div className="post-top">
+          <BackButton />
+        </div>
         <header className="post-header">
           <Link href={`/category/${toSlug(post.category)}`} className="article-category">
             {post.category.toUpperCase()}

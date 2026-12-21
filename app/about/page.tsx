@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackButton from "../components/BackButton";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export default function About() {
   return (
     <main>
       <section className="page-hero">
+        <BackButton />
         <span className="section-label">ABOUT US</span>
         <h1>Technology, explained clearly.</h1>
         <p>TechPulse is an independent publication about the ideas shaping tomorrow.</p>

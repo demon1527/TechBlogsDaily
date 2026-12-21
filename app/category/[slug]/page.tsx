@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackButton from "../../components/BackButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, getCategory, getPostsByCategory } from "../../lib/posts";
@@ -26,6 +27,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <main>
       <section className="page-hero">
+        <BackButton />
         <span className="section-label">CATEGORY</span>
         <h1>{category.name}</h1>
         <p>

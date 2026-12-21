@@ -846,7 +846,7 @@ a {
     padding: 10px;
     border-radius: 26px;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(18, 18, 18, 0.94);
+    background: rgba(14, 14, 14, 0.995);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
   }
 
@@ -1185,7 +1185,7 @@ input:focus-visible {
 }
 
 .list-section {
-  background: white;
+  background: #000;
 }
 
 .empty-state {
@@ -1346,7 +1346,7 @@ input:focus-visible {
 }
 
 .page-hero {
-  background: radial-gradient(700px 260px at 85% 0%, rgba(255, 196, 0, 0.1), transparent 70%), #050505;
+  background: #000;
   border-bottom-color: #1f1f1f;
 }
 
@@ -1568,4 +1568,295 @@ input:focus-visible {
   .post-art {
     min-height: 200px;
   }
+}
+
+/* ---------- Topics hamburger + stack ---------- */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topics-wrap {
+  position: relative;
+}
+
+.topics-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.topics-toggle:hover,
+.topics-toggle.active {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.burger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.burger i {
+  display: block;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.topics-toggle.active .burger i:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.topics-toggle.active .burger i:nth-child(2) {
+  opacity: 0;
+}
+
+.topics-toggle.active .burger i:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.topics-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 60;
+  width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+  background: rgba(14, 14, 14, 0.995);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  animation: menu-in 0.18s ease-out;
+}
+
+.topics-menu-label,
+.nav-topics-label {
+  padding: 8px 14px 6px;
+  color: var(--yellow);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.topics-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+
+.topics-menu a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.topics-menu a em {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 196, 0, 0.16);
+  color: var(--yellow);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+
+.topics-menu .topics-all {
+  margin-top: 6px;
+  padding: 14px;
+  justify-content: center;
+  gap: 8px;
+  background: var(--yellow);
+  color: var(--black);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.topics-menu .topics-all:hover {
+  background: #fff;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.main-nav a.active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.nav-topics {
+  display: none;
+}
+
+/* ---------- Back button ---------- */
+
+.back-button {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 11px 18px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #0d0d0d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.back-button:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+.post-top {
+  width: min(720px, 88%);
+  margin: 40px auto 0;
+}
+
+.post-top .back-button {
+  margin-bottom: 0;
+}
+
+.post-header {
+  padding-top: 30px;
+}
+
+/* ---------- Topics page ---------- */
+
+.topic-section {
+  padding: 60px 8% 90px;
+}
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.topic-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 150px;
+  padding: 26px;
+  border: 1px solid #262626;
+  border-radius: 20px;
+  background: #0d0d0d;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.topic-card:hover {
+  border-color: var(--yellow);
+  background: #141200;
+}
+
+.topic-name {
+  max-width: 85%;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+.topic-count {
+  margin-top: auto;
+  color: #a3a3a3;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-arrow {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  color: var(--yellow);
+  font-size: 20px;
+}
+
+/* Wider screens: the Explore Stories button hides first so nothing is squeezed */
+@media (max-width: 900px) {
+  .header-button {
+    display: none;
+  }
+}
+
+/* Phone: topics move into the hamburger menu as a stack */
+@media (max-width: 650px) {
+  .header-actions {
+    display: none;
+  }
+
+  .main-nav {
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+
+  .nav-topics {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .nav-topics a {
+    display: flex;
+    justify-content: space-between;
+    color: #e5e5e5;
+  }
+
+  .nav-topics a span {
+    color: var(--yellow);
+  }
+
+  .topic-section {
+    padding: 40px 6% 70px;
+  }
+
+  .back-button {
+    margin-bottom: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topics-menu {
+    animation: none;
+  }
+}
+
+/* The link inside a side story is the grid, so the card itself is a plain block */
+.side-story {
+  display: block;
 }

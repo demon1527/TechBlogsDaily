@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackButton from "../components/BackButton";
 import { posts } from "../lib/posts";
 import PostCard from "../components/PostCard";
 import AdSlot from "../components/AdSlot";
@@ -12,6 +13,7 @@ export default function BlogIndex() {
   return (
     <main>
       <section className="page-hero">
+        <BackButton />
         <span className="section-label">ALL STORIES</span>
         <h1>The latest from TechPulse</h1>
         <p>Technology, science and innovation, explained clearly.</p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackButton from "../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -12,6 +13,7 @@ export default function PrivacyPolicy() {
   return (
     <main>
       <section className="page-hero">
+        <BackButton />
         <span className="section-label">LEGAL</span>
         <h1>Privacy Policy</h1>
         <p>Last updated: December 21, 2026</p>

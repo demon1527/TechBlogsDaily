@@ -15,8 +15,8 @@ export default function Footer() {
         <div className="footer-links">
           <span>EXPLORE</span>
           <Link href="/blog">Latest Stories</Link>
-          <Link href="/#categories">Categories</Link>
-          <Link href="/#featured">Featured</Link>
+          <Link href="/categories">Categories</Link>
+          <Link href="/featured">Featured</Link>
         </div>
 
         <div className="footer-links">

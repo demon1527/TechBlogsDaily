@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories, posts } from "./lib/posts";
+import { posts } from "./lib/posts";
 import PostCard from "./components/PostCard";
 import AdSlot from "./components/AdSlot";
 import NewsletterForm from "./components/NewsletterForm";
@@ -35,9 +35,9 @@ function Hero() {
           <Link href="/blog" className="primary-button">
             Discover Stories <Arrow />
           </Link>
-          <a href="#categories" className="secondary-button">
+          <Link href="/categories" className="secondary-button">
             Explore Topics
-          </a>
+          </Link>
         </div>
 
         <div className="hero-bottom">
@@ -94,94 +94,8 @@ function Hero() {
   );
 }
 
-function CategoryBar() {
-  return (
-    <section className="category-bar" id="categories">
-      <div className="category-heading">EXPLORE TOPICS</div>
-      <div className="category-list">
-        {categories.map((category) => (
-          <Link href={`/category/${category.slug}`} key={category.slug}>
-            {category.name} <span>↗</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function FeaturedSection() {
-  const [main, ...side] = posts.filter((p) => p.featured);
-  if (!main) return null;
-
-  return (
-    <section className="featured-section" id="featured">
-      <div className="section-heading">
-        <div>
-          <span className="section-label">HANDPICKED FOR YOU</span>
-          <h2>
-            Stories worth <span>your time.</span>
-          </h2>
-        </div>
-        <Link href="/blog" className="text-link">
-          EXPLORE ALL STORIES ↗
-        </Link>
-      </div>
-
-      <div className="featured-grid">
-        <article className="featured-main">
-          <Link href={`/blog/${main.slug}`} className="card-link">
-            <div className="featured-art">
-              <span className="art-label">THE FUTURE OF AI</span>
-              <div className="ai-art">
-                <div className="ai-ring ai-ring-one" />
-                <div className="ai-ring ai-ring-two" />
-                <span>AI</span>
-              </div>
-              <span className="art-number">FEATURED / 001</span>
-            </div>
-
-            <div className="featured-copy">
-              <span className="article-category">{main.category.toUpperCase()}</span>
-              <h3>{main.title}</h3>
-              <p>{main.description}</p>
-              <div className="article-meta">
-                <span>TECHPULSE EDITORIAL</span>
-                <span>{main.readTime.toUpperCase()}</span>
-              </div>
-            </div>
-          </Link>
-        </article>
-
-        <div className="featured-side">
-          {side.map((post, i) => (
-            <article className="side-story" key={post.slug}>
-              <Link href={`/blog/${post.slug}`} className="card-link side-link">
-                <div className={`side-art ${post.style === "space" ? "space-art" : "robotics-art"}`}>
-                  <span>
-                    {post.category.toUpperCase()} / {String(i + 2).padStart(3, "0")}
-                  </span>
-                  {post.style === "space" ? (
-                    <div className="planet" />
-                  ) : (
-                    <div className="robot-shape">+</div>
-                  )}
-                </div>
-                <div className="side-copy">
-                  <span className="article-category">{post.category.toUpperCase()}</span>
-                  <h3>{post.title}</h3>
-                  <span className="article-time">{post.readTime.toUpperCase()}</span>
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function LatestSection() {
-  const latest = posts.filter((p) => !p.featured).slice(0, 6);
+  const latest = posts.slice(0, 6);
   return (
     <section className="latest-section" id="latest">
       <div className="section-heading">
@@ -231,8 +145,6 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <CategoryBar />
-      <FeaturedSection />
       <div className="ad-wrap">
         <AdSlot name="home-mid" height={120} />
       </div>

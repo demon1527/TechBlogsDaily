@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackButton from "../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -12,6 +13,7 @@ export default function Contact() {
   return (
     <main>
       <section className="page-hero">
+        <BackButton />
         <span className="section-label">CONTACT</span>
         <h1>Talk to the team.</h1>
         <p>Questions, corrections, partnerships or story ideas are all welcome.</p>
