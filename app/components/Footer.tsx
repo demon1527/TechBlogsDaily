@@ -1,16 +1,12 @@
 import Link from "next/link";
+import Brand from "./Brand";
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-main">
         <div>
-          <Link href="/" className="brand footer-brand">
-            <span className="brand-icon">TP</span>
-            <span className="brand-name">
-              Tech<span>Pulse</span>
-            </span>
-          </Link>
+          <Brand className="footer-brand" />
           <p className="footer-description">
             Exploring the ideas and innovations shaping our world.
           </p>

@@ -55,8 +55,27 @@ function Hero() {
 
         <div className="visual-orbit orbit-one" />
         <div className="visual-orbit orbit-two" />
-        <div className="visual-core">
-          <span>TP</span>
+
+        <div className="logo-stage" aria-hidden="true">
+          <svg className="ring-text" viewBox="0 0 300 300">
+            <defs>
+              <path id="ring-path" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0" />
+            </defs>
+            <text>
+              <textPath href="#ring-path" textLength="800" lengthAdjust="spacing">
+                TECHPULSE • TECHNOLOGY • SCIENCE • INNOVATION • THE FUTURE •
+              </textPath>
+            </text>
+          </svg>
+          <span className="orbit-track track-one" />
+          <span className="orbit-track track-two" />
+          <img
+            className="hero-logo"
+            src="/logo.png"
+            alt=""
+            width={512}
+            height={512}
+          />
         </div>
 
         <div className="visual-caption">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Brand from "./Brand";
 
 const links = [
   { href: "/", label: "Home" },
@@ -24,12 +25,7 @@ export default function Header() {
       </div>
 
       <header className="site-header">
-        <Link href="/" className="brand" aria-label="TechPulse homepage" onClick={close}>
-          <span className="brand-icon">TP</span>
-          <span className="brand-name">
-            Tech<span>Pulse</span>
-          </span>
-        </Link>
+        <Brand onClick={close} />
 
         <nav
           id="main-nav"

@@ -16,6 +16,13 @@ export const metadata: Metadata = {
   description:
     "Explore the latest technology, artificial intelligence, science, engineering and innovation stories. Discover what's shaping tomorrow with TechPulse.",
   applicationName: "TechPulse",
+  icons: {
+    icon: [
+      { url: "/logo-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/logo-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/logo.png",
+  },
   keywords: [
     "Technology",
     "Artificial Intelligence",
