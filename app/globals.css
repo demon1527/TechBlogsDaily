@@ -48,6 +48,8 @@ a {
 }
 
 .site-header {
+  position: relative;
+  z-index: 50;
   height: 86px;
   padding: 0 6%;
   display: flex;
@@ -795,14 +797,36 @@ a {
     font-size: 22px;
   }
 
-  .main-nav {
+  .header-button {
     display: none;
   }
 
-  .header-button {
-    padding: 12px;
-    font-size: 9px;
-    gap: 8px;
+  .menu-toggle {
+    display: flex;
+  }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 12px 24px #00000014;
+  }
+
+  .main-nav.open {
+    display: flex;
+  }
+
+  .main-nav a {
+    padding: 17px 5%;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
   }
 
   .hero {
@@ -909,6 +933,27 @@ a {
     font-size: 42px;
   }
 
+  .newsletter-form {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-hero {
+    padding: 55px 6% 35px;
+  }
+
+  .post-header,
+  .post-art,
+  .prose {
+    margin-left: 6%;
+    margin-right: 6%;
+  }
+
+  .post-art {
+    min-height: 200px;
+  }
+
   .footer {
     padding: 45px 6% 22px;
   }
@@ -926,4 +971,319 @@ a {
     flex-direction: column;
     line-height: 1.7;
   }
+}
+
+/* ---------- Shared additions ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+}
+
+.card-link {
+  display: block;
+  height: 100%;
+}
+
+.card-link:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.side-link {
+  display: grid;
+  grid-template-columns: 42% 58%;
+}
+
+@media (max-width: 950px) {
+  .side-link {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .side-link {
+    grid-template-columns: 40% 60%;
+  }
+}
+
+/* Hamburger button (hidden on desktop) */
+.menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--yellow);
+  border: 2px solid var(--black);
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 20px;
+  height: 2px;
+  background: var(--black);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.menu-toggle.active span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .menu-toggle span {
+    transition: none;
+  }
+}
+
+/* Ad slots (space is reserved so the page doesn't jump when ads load) */
+.ad-wrap {
+  padding: 0 8%;
+  margin-top: 40px;
+}
+
+.ad-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 30px 0;
+  border: 1px dashed #cfcfcf;
+  background: #fafafa;
+  color: #aaa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.ad-wrap .ad-slot {
+  margin: 0;
+}
+
+/* Newsletter form */
+.newsletter-form {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.newsletter-form input {
+  min-width: 250px;
+  padding: 16px 18px;
+  border: 2px solid var(--black);
+  background: white;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.newsletter-form input[aria-invalid="true"] {
+  border-color: #b00020;
+}
+
+.newsletter-form button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.form-error {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: #7a0016;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form-message {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Inner pages */
+.page-hero {
+  padding: 80px 8% 45px;
+  background: #fafafa;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-hero h1 {
+  max-width: 800px;
+  margin: 14px 0;
+  font-size: clamp(36px, 5vw, 62px);
+  line-height: 1.05;
+  letter-spacing: -3px;
+  font-weight: 950;
+}
+
+.page-hero p {
+  max-width: 520px;
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.list-section {
+  background: white;
+}
+
+.empty-state {
+  max-width: 600px;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.empty-state .category-list a {
+  color: #555;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empty-state .category-list a span {
+  color: #bd9000;
+}
+
+/* Article + long-form text */
+.post-header,
+.post-art,
+.prose {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.post-header {
+  padding-top: 70px;
+}
+
+.post-header h1 {
+  margin: 14px 0;
+  font-size: clamp(32px, 4.5vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  font-weight: 950;
+}
+
+.post-description {
+  margin: 0;
+  color: #555;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-art {
+  min-height: 280px;
+  margin-top: 35px;
+  margin-bottom: 10px;
+}
+
+.prose {
+  padding: 25px 0 20px;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.prose p {
+  margin: 0 0 22px;
+}
+
+.prose h2 {
+  margin: 38px 0 12px;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+
+.page-prose {
+  padding: 50px 0 80px;
+}
+
+.inline-link {
+  border-bottom: 2px solid var(--yellow);
+  font-weight: 700;
+}
+
+.back-link {
+  display: inline-block;
+  margin: 10px auto 70px;
+  font-size: 13px;
+  font-weight: 800;
+  border-bottom: 2px solid var(--yellow);
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.post > .back-link {
+  align-self: center;
+  width: 100%;
+  max-width: 720px;
+  border-bottom: 0;
+}
+
+@media (max-width: 650px) {
+  .ad-wrap {
+    padding: 0 6%;
+  }
+
+  .post > .back-link {
+    padding: 0 6%;
+  }
+}
+
+/* Keep article text off the screen edges on every width */
+.post-header,
+.post-art,
+.prose {
+  width: min(720px, 88%);
+  max-width: none;
+}
+
+.post > .back-link {
+  width: min(720px, 88%);
+  padding: 0;
 }
