@@ -1,0 +1,54 @@
+import Link from "next/link";
+import "./admin.css";
+
+const sections = [
+  "Dashboard",
+  "Articles",
+  "Categories",
+  "Featured stories",
+  "Media",
+  "Authors",
+  "Newsletter",
+  "Advertisements",
+  "Settings",
+];
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="tp-admin">
+      <aside className="tp-admin-sidebar">
+        <div className="tp-admin-brand">
+          <img src="/logo-64.png" alt="" width={40} height={40} />
+          <div>
+            <strong>TechPulse</strong>
+            <small>Admin Studio</small>
+          </div>
+        </div>
+
+        <nav aria-label="Admin sections">
+          {sections.map((section, index) =>
+            index === 0 ? (
+              <Link key={section} href="/admin" aria-current="page">
+                {section}
+              </Link>
+            ) : (
+              <span key={section} aria-disabled="true">
+                {section}
+              </span>
+            )
+          )}
+        </nav>
+
+        <Link className="tp-admin-site-link" href="/">
+          ← View website
+        </Link>
+      </aside>
+
+      <main className="tp-admin-main">{children}</main>
+    </div>
+  );
+}

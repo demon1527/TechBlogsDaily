@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -58,7 +58,7 @@ export default function Header() {
       <div className="announcement">
         <span>TECHNOLOGY. SCIENCE. INNOVATION.</span>
         <Link href="/blog" className="announcement-right">
-          EXPLORE WHAT'S NEXT ↗
+          EXPLORE WHAT'S NEXT &#8599;
         </Link>
       </div>
 
@@ -86,7 +86,7 @@ export default function Header() {
             <span className="nav-topics-label">TOPICS</span>
             {categories.map((c) => (
               <Link key={c.slug} href={`/category/${c.slug}`}>
-                {c.name} <span aria-hidden="true">↗</span>
+                {c.name} <span aria-hidden="true">&#8599;</span>
               </Link>
             ))}
           </div>
@@ -122,14 +122,14 @@ export default function Header() {
                   );
                 })}
                 <Link href="/categories" className="topics-all">
-                  View all topics <span aria-hidden="true">↗</span>
+                  View all topics <span aria-hidden="true">&#8599;</span>
                 </Link>
               </div>
             )}
           </div>
 
           <Link href="/blog" className="header-button">
-            Explore Stories <span aria-hidden="true">↗</span>
+            Explore Stories <span aria-hidden="true">&#8599;</span>
           </Link>
         </div>
 
@@ -149,3 +149,5 @@ export default function Header() {
     </>
   );
 }
+
+

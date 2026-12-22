@@ -1860,3 +1860,65 @@ input:focus-visible {
 .side-story {
   display: block;
 }
+
+/* TechBlogsDaily navbar branding */
+.site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.site-header .brand-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.site-header .brand-name {
+  color: #fff;
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.site-header .brand-name span {
+  color: #f5c400;
+}
+
+@media (max-width: 768px) {
+  .site-header .brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Final TechBlogsDaily logo sizing */
+.site-header .brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.site-header .brand-logo {
+  width: clamp(160px, 19vw, 225px);
+  height: auto;
+  max-height: 52px;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.site-header .brand-name {
+  display: none;
+}
+
+/* TechBlogsDaily footer logo */
+.footer-brand .brand-logo {
+  width: clamp(170px, 20vw, 240px);
+  height: auto;
+  max-height: 58px;
+  object-fit: contain;
+  border-radius: 0;
+}

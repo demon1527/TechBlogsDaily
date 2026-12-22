@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Brand from "./Brand";
 
 export default function Footer() {
@@ -20,7 +20,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-links">
-          <span>TECHPULSE</span>
+          <span>TECHBLOGSDAILY</span>
           <Link href="/about">About Us</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
@@ -28,9 +28,10 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} TECHPULSE. ALL RIGHTS RESERVED.</span>
+        <span>© {new Date().getFullYear()} TECHBLOGSDAILY. ALL RIGHTS RESERVED.</span>
         <span>BUILT FOR THE CURIOUS. ↗</span>
       </div>
     </footer>
   );
 }
+
