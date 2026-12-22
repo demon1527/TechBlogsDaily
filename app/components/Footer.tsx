@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Brand from "./Brand";
 
 export default function Footer() {

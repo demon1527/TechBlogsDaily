@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, getPost, posts, symbols, toSlug } from "../../../lib/posts";
@@ -39,7 +39,7 @@ export default async function PostPage({ params }: Props) {
           <h1>{post.title}</h1>
           <p className="post-description">{post.description}</p>
           <div className="post-meta">
-            <span>TechPulse Editorial</span>
+            <span>TechBlogsDaily Editorial</span>
             <span>{formatDate(post.date)}</span>
             <span>{post.readTime}</span>
           </div>

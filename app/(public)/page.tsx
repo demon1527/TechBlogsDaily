@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { posts } from ".././lib/posts";
 import PostCard from ".././components/PostCard";
 import AdSlot from ".././components/AdSlot";

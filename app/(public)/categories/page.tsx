@@ -1,11 +1,11 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { categories, getPostsByCategory } from "../../lib/posts";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Topics",
-  description: "Browse TechPulse by topic: AI, space, engineering, science, gadgets and more.",
+  description: "Browse TechBlogsDaily by topic: AI, space, engineering, science, gadgets and more.",
 };
 
 export default function Categories() {
@@ -15,7 +15,7 @@ export default function Categories() {
         <BackButton />
         <span className="section-label">EXPLORE TOPICS</span>
         <h1>Pick a topic.</h1>
-        <p>Every story on TechPulse lives in one of these topics.</p>
+        <p>Every story on TechBlogsDaily lives in one of these topics.</p>
       </section>
 
       <section className="topic-section">

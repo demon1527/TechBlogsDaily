@@ -39,7 +39,7 @@ export default function FeaturedSection({ heading = true }: { heading?: boolean 
               <h3>{main.title}</h3>
               <p>{main.description}</p>
               <div className="article-meta">
-                <span>TECHPULSE EDITORIAL</span>
+                <span>TECHBLOGSDAILY EDITORIAL</span>
                 <span>{main.readTime.toUpperCase()}</span>
               </div>
             </div>

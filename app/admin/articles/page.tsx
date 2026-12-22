@@ -1,4 +1,4 @@
-﻿export default function AdminSection() {
+export default function AdminSection() {
   return (
     <>
       <header className="tp-admin-heading">

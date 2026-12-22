@@ -1,5 +1,12 @@
-﻿import Link from "next/link";
+import type { Metadata } from "next";
+import Link from "next/link";
 import "./admin.css";
+
+// Keep the admin area out of search results.
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false, follow: false },
+};
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },

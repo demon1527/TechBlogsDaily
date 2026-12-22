@@ -1,11 +1,11 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../components/BackButton";
 import FeaturedSection from "../../components/FeaturedSection";
 import AdSlot from "../../components/AdSlot";
 
 export const metadata: Metadata = {
   title: "Featured",
-  description: "Handpicked TechPulse stories worth your time.",
+  description: "Handpicked TechBlogsDaily stories worth your time.",
 };
 
 export default function Featured() {

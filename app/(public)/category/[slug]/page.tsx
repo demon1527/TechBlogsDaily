@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../../components/BackButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!category) return { title: "Category not found" };
   return {
     title: category.name,
-    description: `Stories about ${category.name.toLowerCase()} on TechPulse.`,
+    description: `Stories about ${category.name.toLowerCase()} on TechBlogsDaily.`,
   };
 }
 

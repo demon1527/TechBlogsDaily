@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 
 // Set NEXT_PUBLIC_ADSENSE_CLIENT (e.g. ca-pub-1234567890123456) once AdSense
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/branding/favicon-64.png", sizes: "64x64", type: "image/png" },
-
     ],
     apple: "/branding/tbd-icon-transparent.png",
   },

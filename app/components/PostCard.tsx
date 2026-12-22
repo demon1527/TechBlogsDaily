@@ -7,7 +7,7 @@ export default function PostCard({ post, index }: { post: Post; index: number })
       <Link href={`/blog/${post.slug}`} className="card-link">
         <div className={`latest-art ${post.style}`}>
           <span className="art-number">
-            {String(index + 1).padStart(2, "0")} / TECHPULSE
+            {String(index + 1).padStart(2, "0")} / TECHBLOGSDAILY
           </span>
           <span className="latest-art-symbol">{symbols[post.style]}</span>
           <span className="art-label">READ STORY ↗</span>
@@ -18,7 +18,7 @@ export default function PostCard({ post, index }: { post: Post; index: number })
           <h3>{post.title}</h3>
           <p>{post.description}</p>
           <div className="article-meta">
-            <span>TECHPULSE</span>
+            <span>TECHBLOGSDAILY</span>
             <span>{post.readTime.toUpperCase()}</span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-﻿.tp-admin {
+.tp-admin {
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
   min-height: 100vh;

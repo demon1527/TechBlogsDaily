@@ -1,13 +1,13 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How TechPulse collects, uses and protects information, including advertising cookies.",
+  description: "How TechBlogsDaily collects, uses and protects information, including advertising cookies.",
 };
 
 // TODO: replace with the client's real email address.
-const CONTACT_EMAIL = "contact@techpulse.com";
+const CONTACT_EMAIL = "contact@techblogsdaily.com";
 
 export default function PrivacyPolicy() {
   return (
@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
 
       <div className="prose page-prose">
         <p>
-          This policy explains what information TechPulse ("we", "us") collects
+          This policy explains what information TechBlogsDaily ("we", "us") collects
           when you visit our website and how we use it.
         </p>
 
@@ -70,7 +70,7 @@ export default function PrivacyPolicy() {
 
         <h2>Children</h2>
         <p>
-          TechPulse is not directed at children under 13, and we do not knowingly
+          TechBlogsDaily is not directed at children under 13, and we do not knowingly
           collect their personal information.
         </p>
 

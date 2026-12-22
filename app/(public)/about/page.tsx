@@ -1,10 +1,10 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../components/BackButton";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "TechPulse covers technology, science, engineering and innovation in plain language.",
+  description: "TechBlogsDaily covers technology, science, engineering and innovation in plain language.",
 };
 
 export default function About() {
@@ -14,7 +14,7 @@ export default function About() {
         <BackButton />
         <span className="section-label">ABOUT US</span>
         <h1>Technology, explained clearly.</h1>
-        <p>TechPulse is an independent publication about the ideas shaping tomorrow.</p>
+        <p>TechBlogsDaily is an independent publication about the ideas shaping tomorrow.</p>
       </section>
 
       <div className="prose page-prose">
@@ -34,7 +34,7 @@ export default function About() {
 
         <h2>Advertising</h2>
         <p>
-          TechPulse is supported by advertising. Ads are clearly separated from
+          TechBlogsDaily is supported by advertising. Ads are clearly separated from
           our stories and never change what we write.
         </p>
 

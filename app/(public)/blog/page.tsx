@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../components/BackButton";
 import { posts } from "../../lib/posts";
 import PostCard from "../../components/PostCard";
@@ -6,7 +6,7 @@ import AdSlot from "../../components/AdSlot";
 
 export const metadata: Metadata = {
   title: "Latest Stories",
-  description: "All the newest technology, science and innovation stories from TechPulse.",
+  description: "All the newest technology, science and innovation stories from TechBlogsDaily.",
 };
 
 export default function BlogIndex() {
@@ -15,7 +15,7 @@ export default function BlogIndex() {
       <section className="page-hero">
         <BackButton />
         <span className="section-label">ALL STORIES</span>
-        <h1>The latest from TechPulse</h1>
+        <h1>The latest from TechBlogsDaily</h1>
         <p>Technology, science and innovation, explained clearly.</p>
       </section>
 

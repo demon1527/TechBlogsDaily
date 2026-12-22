@@ -18,7 +18,7 @@ export default function AdminDashboard() {
         <div>
           <p className="tp-admin-eyebrow">ADMIN STUDIO</p>
           <h1>Dashboard</h1>
-          <p>Here’s what’s happening at TechPulse.</p>
+          <p>Here’s what’s happening at TechBlogsDaily.</p>
         </div>
       </header>
 

@@ -1,13 +1,13 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact the TechPulse team for questions, corrections or story ideas.",
+  description: "Contact the TechBlogsDaily team for questions, corrections or story ideas.",
 };
 
 // TODO: replace with the client's real email address.
-const CONTACT_EMAIL = "contact@techpulse.com";
+const CONTACT_EMAIL = "contact@techblogsdaily.com";
 
 export default function Contact() {
   return (
