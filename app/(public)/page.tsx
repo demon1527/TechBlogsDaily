@@ -102,7 +102,7 @@ function LatestSection() {
         <div>
           <span className="section-label">WHAT'S HAPPENING</span>
           <h2>
-            The latest <span>pulse.</span>
+            The latest <span>blogs.</span>
           </h2>
         </div>
         <Link href="/blog" className="latest-indicator">
