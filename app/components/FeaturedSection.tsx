@@ -6,7 +6,7 @@ import Link from "next/link";
 import AdSlot from "./AdSlot";
 
 import {
-  subscribeToPublishedArticles,
+  subscribeToFeaturedArticles,
   type Article,
 } from "../lib/firebase/articles";
 
@@ -14,7 +14,7 @@ function getReadTime(content: string) {
   const plainText = content.replace(/<[^>]*>/g, " ");
   const words = plainText.trim().split(/\s+/).filter(Boolean).length;
 
-  return `${Math.max(1, Math.ceil(words / 200))} MIN READ`;
+  return \`\${Math.max(1, Math.ceil(words / 200))} MIN READ\`;
 }
 
 function getArtworkClass(category: string) {
@@ -33,27 +33,9 @@ export default function FeaturedSection({
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = subscribeToPublishedArticles(
+    const unsubscribe = subscribeToFeaturedArticles(
       (data) => {
-        const featuredArticles = data
-          .filter((article) => article.featured)
-          .sort((a, b) => {
-            const aTime =
-              a.featuredAt?.getTime() ??
-              a.publishedAt?.getTime() ??
-              a.createdAt?.getTime() ??
-              0;
-
-            const bTime =
-              b.featuredAt?.getTime() ??
-              b.publishedAt?.getTime() ??
-              b.createdAt?.getTime() ??
-              0;
-
-            return bTime - aTime;
-          });
-
-        setArticles(featuredArticles);
+        setArticles(data);
         setLoading(false);
         setError(false);
       },
@@ -100,12 +82,10 @@ export default function FeaturedSection({
         </div>
       )}
 
-      {/* MAIN ARTICLE + ADVERTISEMENT */}
       <div className="featured-grid featured-top-layout">
-
         <article className="featured-main">
           <Link
-            href={`/blog/${main.slug}`}
+            href={\`/blog/\${main.slug}\`}
             className="card-link"
           >
             <div className="featured-art">
@@ -123,29 +103,20 @@ export default function FeaturedSection({
                 </div>
               )}
 
-              <span className="art-label">
-                FEATURED STORY
-              </span>
-
-              <span className="art-number">
-                FEATURED / 001
-              </span>
+              <span className="art-label">FEATURED STORY</span>
+              <span className="art-number">FEATURED / 001</span>
             </div>
 
             <div className="featured-copy">
               <span className="article-category">
                 {main.category.toUpperCase()}
               </span>
-
               <h3>{main.title}</h3>
-
               <p>{main.description}</p>
-
               <div className="article-meta">
                 <span>
                   {(main.author || "TECHBLOGSDAILY EDITORIAL").toUpperCase()}
                 </span>
-
                 <span>{getReadTime(main.content)}</span>
               </div>
             </div>
@@ -153,28 +124,20 @@ export default function FeaturedSection({
         </article>
 
         <div className="featured-ad">
-          <AdSlot
-            name="featured-sidebar"
-            height={330}
-          />
+          <AdSlot name="featured-sidebar" height={330} />
         </div>
-
       </div>
 
-      {/* REMAINING FEATURED ARTICLES */}
       {extra.length > 0 && (
         <div className="featured-extra-grid">
           {extra.map((article, index) => (
-            <article
-              className="featured-extra-card"
-              key={article.id}
-            >
+            <article className="featured-extra-card" key={article.id}>
               <Link
-                href={`/blog/${article.slug}`}
+                href={\`/blog/\${article.slug}\`}
                 className="card-link"
               >
                 <div
-                  className={`featured-extra-art ${getArtworkClass(article.category)}`}
+                  className={\`featured-extra-art \${getArtworkClass(article.category)}\`}
                 >
                   {article.imageUrl ? (
                     <img
@@ -194,11 +157,8 @@ export default function FeaturedSection({
                   <span className="article-category">
                     {article.category.toUpperCase()}
                   </span>
-
                   <h3>{article.title}</h3>
-
                   <p>{article.description}</p>
-
                   <span className="article-time">
                     FEATURED / {String(index + 2).padStart(3, "0")}
                     {" · "}
