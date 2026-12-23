@@ -40,7 +40,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: \`\${Math.max(1, Math.ceil(words.length / 200))} min read\`,
+    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
@@ -98,7 +98,7 @@ export default function PublicCategoryPage({
             : error
               ? "Unable to load stories."
               : posts.length > 0
-                ? \`\${posts.length} \${posts.length === 1 ? "story" : "stories"} in this topic.\`
+                ? `${posts.length} ${posts.length === 1 ? "story" : "stories"} in this topic.`
                 : "No stories in this topic yet. Check back soon."}
         </p>
       </section>
@@ -122,7 +122,7 @@ export default function PublicCategoryPage({
                 .filter((category) => category.slug !== categorySlug)
                 .map((category) => (
                   <Link
-                    href={\`/category/\${category.slug}\`}
+                    href={`/category/${category.slug}`}
                     key={category.id}
                   >
                     {category.name} <span>&#8594;</span>
