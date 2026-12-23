@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "../../lib/site";
-import { CONTACT_EMAIL } from "../../lib/site";
+import ContactEmail from "../../components/ContactEmail";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
@@ -29,9 +29,7 @@ export default function Contact() {
       <div className="prose page-prose">
         <h2>Email us</h2>
         <p>
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
         </p>
         <p>We read every message and aim to reply within a few working days.</p>
 
