@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../lib/site";
 import BackButton from "../../components/BackButton";
 import FeaturedSection from "../../components/FeaturedSection";
 import AdSlot from "../../components/AdSlot";
 
 export const metadata: Metadata = {
   title: "Featured",
-  description: "Handpicked TechBlogsDaily stories worth your time.",
+  description:
+    "Handpicked TechBlogsDaily stories worth your time.",
+  alternates: { canonical: SITE_URL + "/featured" },
+  openGraph: {
+    title: "Featured | TechBlogsDaily",
+    description: "Handpicked TechBlogsDaily stories worth your time.",
+    url: SITE_URL + "/featured",
+    type: "website",
+  },
 };
 
 export default function Featured() {
