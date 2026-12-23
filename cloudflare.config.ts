@@ -4,7 +4,7 @@ export default defineConfig({
   worker: defineWorker({
     name: "techblogsdaily",
     entrypoint: "./worker/index.ts",
-    compatibilityDate: "2026-12-21",
+    compatibilityDate: "2026-12-24",
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
