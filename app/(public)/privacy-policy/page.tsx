@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CONTACT_EMAIL } from "../../lib/site";
+import ContactEmail from "../../components/ContactEmail";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
@@ -51,8 +51,8 @@ export default function PrivacyPolicy() {
 
         <h2>Cookies and advertising</h2>
         <p>
-          We use cookies to make the site work and to measure traffic. We also
-          show ads from Google AdSense. Google, as a third-party vendor, uses
+          We use cookies to make the site work and to measure traffic. When advertising
+          placements are enabled, we may show ads from Google AdSense. Google, as a third-party vendor, uses
           cookies to serve ads on our site. Google's use of advertising cookies
           enables it and its partners to serve ads based on your visits to our
           site and other sites on the internet.
@@ -97,9 +97,7 @@ export default function PrivacyPolicy() {
         <h2>Contact</h2>
         <p>
           Questions about this policy? Email{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           .
         </p>
       </div>
