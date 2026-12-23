@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../lib/site";
 import Link from "next/link";
 import BackButton from "../../components/BackButton";
 import TopicChips from "../../components/TopicChips";
@@ -8,6 +9,13 @@ export const metadata: Metadata = {
   title: "About Us",
   description:
     "TechBlogsDaily is a professional platform for tech and science news, written to be reliable, insightful and easy to read.",
+  alternates: { canonical: SITE_URL + "/about" },
+  openGraph: {
+    title: "About Us | TechBlogsDaily",
+    description: "TechBlogsDaily is a professional platform for tech and science news, written to be reliable, insightful and easy to read.",
+    url: SITE_URL + "/about",
+    type: "website",
+  },
 };
 
 export default function About() {
