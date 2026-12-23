@@ -92,6 +92,43 @@ service cloud.firestore {
     }
 
 
+
+    match /authors/{authorId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isSlug(request.resource.data.slug)
+        && isText(request.resource.data.bio, 0, 1000)
+        && isOptionalHttpsUrl(request.resource.data.avatarUrl)
+        && isOptionalHttpsUrl(request.resource.data.websiteUrl)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isSlug(request.resource.data.slug)
+        && isText(request.resource.data.bio, 0, 1000)
+        && isOptionalHttpsUrl(request.resource.data.avatarUrl)
+        && isOptionalHttpsUrl(request.resource.data.websiteUrl)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
     match /newsletterSubscribers/{subscriberId} {
       // Subscriber email addresses are private to administrators.
       allow read: if isAdmin();
