@@ -25,6 +25,11 @@ service cloud.firestore {
       return value is string && value.size() >= min && value.size() <= max;
     }
 
+    function isOptionalHttpsUrl(value) {
+      return isText(value, 0, 2000)
+        && (value == '' || value.matches('https://.*'));
+    }
+
     function articleFields() {
       return [
         'title', 'slug', 'description', 'content', 'category', 'imageUrl',
