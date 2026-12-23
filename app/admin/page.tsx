@@ -91,7 +91,7 @@ export default function AdminDashboard() {
                     </td>
                     <td>{article.category}</td>
                     <td>
-                      <span className={`tp-status ${article.status}`}>
+                      <span className={`tp-status-pill ${article.status}`}>
                         {STATUS_LABEL[article.status]}
                       </span>
                     </td>
