@@ -126,6 +126,8 @@ export default function AdSlot({
               ? "Loading placement..."
               : adError
                 ? "Advertisement is temporarily unavailable"
+                : placement
+                ? "Placement disabled by administrator"
                 : "Ad placement not configured"}
           </small>
         </>
