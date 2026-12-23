@@ -36,7 +36,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: \`\${Math.max(1, Math.ceil(words.length / 200))} min read\`,
+    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
