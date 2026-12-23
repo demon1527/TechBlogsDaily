@@ -103,6 +103,18 @@ A test checks that the lists remain synchronized. The rules also support the Fir
 - Do not add user-submitted HTML or external embed code to the allowed sanitizer tags without a security review.
 - The admin browser guard is for navigation and user experience; Firestore rules are the actual data permission boundary.
 
+
+## Admin CMS modules
+
+- **Authors:** administrator-managed author profiles. Their names appear as suggestions in the article editor; articles currently retain the selected author display name.
+- **Media:** an HTTPS image-reference library that can be used from the article editor. It stores URLs and alt text; it does not upload image binaries.
+- **Newsletter:** stores subscriber email addresses privately in Firestore, prevents repeat signups through a deterministic email hash document ID, and supports admin unsubscribe/reactivate/delete actions. Newsletter campaign delivery is not connected to an email provider yet.
+- **Advertisements:** manages named AdSense placements. Configure a valid publisher ID and ad slot ID, and enable a placement only after the AdSense account and units are approved.
+- **Settings:** controls the public contact email, footer tagline, newsletter visibility and global advertising visibility. Public components receive updates through a Firestore settings subscription.
+- **Activity:** displays recent administrator actions. Activity records are private and append-only.
+
+The Firestore rules include separate permissions for authors, media, newsletter subscribers, ad placements, site settings and administrator activity. Run the rules emulator tests before deploying rule changes.
+
 ## Contact and advertising
 
 The contact email is currently `techpulse108@gmail.com`. Replace it in `app/lib/site.ts` with the publication's confirmed contact address.
