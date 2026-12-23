@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../lib/site";
 
 import BackButton from "../../components/BackButton";
 import TopicGrid from "../../components/TopicGrid";
@@ -8,6 +9,13 @@ export const metadata: Metadata = {
   title: "Topics",
   description:
     "Browse TechBlogsDaily by topic: AI, space, engineering, science, gadgets and more.",
+  alternates: { canonical: SITE_URL + "/categories" },
+  openGraph: {
+    title: "Topics | TechBlogsDaily",
+    description: "Browse TechBlogsDaily by topic: AI, space, engineering, science, gadgets and more.",
+    url: SITE_URL + "/categories",
+    type: "website",
+  },
 };
 
 export default function Categories() {
