@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PublicBlogPage from "../../components/PublicBlogPage";
 import type { ArticleCursor } from "../../lib/firebase/articles";
+import { SITE_URL } from "../../lib/site";
 
 type SearchParams = {
   page?: string;
@@ -29,6 +30,14 @@ export const metadata: Metadata = {
   title: "Blogs",
   description:
     "Every technology, science and innovation story published on TechBlogsDaily, newest first.",
+  alternates: { canonical: SITE_URL + "/blog" },
+  openGraph: {
+    title: "TechBlogsDaily Blogs",
+    description:
+      "Every technology, science and innovation story published on TechBlogsDaily, newest first.",
+    url: SITE_URL + "/blog",
+    type: "website",
+  },
 };
 
 export default async function BlogIndex({
