@@ -12,6 +12,7 @@ import {
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
 import { subscribeToAuthors, type Author } from "../../../lib/firebase/authors";
+import { subscribeToMediaItems, type MediaItem } from "../../../lib/firebase/media";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
@@ -63,14 +64,23 @@ export default function EditArticlePage() {
   const [category, setCategory] = useState("Technology");
   const [author, setAuthor] = useState("Admin");
   const [authors, setAuthors] = useState<Author[]>([]);
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [status, setStatus] = useState<ArticleStatus>("draft");
   const [scheduledAt, setScheduledAt] = useState("");
 
   useEffect(() => {
-    return subscribeToAuthors(
+    const unsubscribeAuthors = subscribeToAuthors(
       setAuthors,
       (error) => console.error("Author suggestions failed to load:", error),
     );
+    const unsubscribeMedia = subscribeToMediaItems(
+      setMediaItems,
+      (error) => console.error("Media suggestions failed to load:", error),
+    );
+    return () => {
+      unsubscribeAuthors();
+      unsubscribeMedia();
+    };
   }, []);
 
   useEffect(() => {
@@ -464,7 +474,13 @@ export default function EditArticlePage() {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://..."
+                list="article-media-suggestions"
               />
+              <datalist id="article-media-suggestions">
+                {mediaItems.map((item) => (
+                  <option key={item.id} value={item.url} label={item.title} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "20px" }}>
