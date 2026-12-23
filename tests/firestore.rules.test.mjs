@@ -107,3 +107,32 @@ test("invalid data is rejected even from administrators", async () => {
   await assertFails(updateDoc(doc(admin, "articles/live"), { createdAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(admin, "articles/live"), { imageUrl: "http://example.com/b.png" }));
 });
+
+test("admin activity is private, validated, and append-only", async () => {
+  for (const db of [anon, user]) {
+    await assertFails(getDocs(collection(db, "adminActivity")));
+    await assertFails(addDoc(collection(db, "adminActivity"), {
+      text: "Published an article",
+      createdAt: serverTimestamp(),
+    }));
+  }
+
+  const created = await addDoc(collection(admin, "adminActivity"), {
+    text: "Published an article",
+    createdAt: serverTimestamp(),
+  });
+
+  await assertSucceeds(getDoc(doc(admin, "adminActivity", created.id)));
+  await assertFails(updateDoc(doc(admin, "adminActivity", created.id), {
+    text: "Changed history",
+  }));
+  await assertFails(deleteDoc(doc(admin, "adminActivity", created.id)));
+  await assertFails(addDoc(collection(admin, "adminActivity"), {
+    text: "x".repeat(241),
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(admin, "adminActivity"), {
+    text: "Invalid client timestamp",
+    createdAt: new Date(),
+  }));
+});
