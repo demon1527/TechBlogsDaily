@@ -14,6 +14,7 @@ import {
 
 import { db } from "./firestore";
 import { toSlug } from "../slug";
+import { logAdminActivity } from "./activity";
 
 export const categorySlugFromName = toSlug;
 
@@ -91,12 +92,14 @@ export async function addCategory(name: string) {
 
   await ensureSlugAvailable(slug);
 
-  return addDoc(categoriesRef, {
+  const created = await addDoc(categoriesRef, {
     name: cleanName,
     slug,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  await logAdminActivity("Created topic: " + cleanName);
+  return created;
 }
 
 export async function updateCategory(id: string, name: string) {
@@ -114,10 +117,12 @@ export async function updateCategory(id: string, name: string) {
     slug,
     updatedAt: serverTimestamp(),
   });
+  await logAdminActivity("Updated topic: " + cleanName);
 }
 
 export async function deleteCategory(id: string) {
   await deleteDoc(doc(db, "categories", id));
+  await logAdminActivity("Deleted a topic");
 }
 
 export async function migrateDefaultCategories() {
