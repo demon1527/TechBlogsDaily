@@ -11,6 +11,7 @@ import {
   type ArticleStatus,
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import { subscribeToAuthors, type Author } from "../../../lib/firebase/authors";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
@@ -61,8 +62,16 @@ export default function EditArticlePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
   const [author, setAuthor] = useState("Admin");
+  const [authors, setAuthors] = useState<Author[]>([]);
   const [status, setStatus] = useState<ArticleStatus>("draft");
   const [scheduledAt, setScheduledAt] = useState("");
+
+  useEffect(() => {
+    return subscribeToAuthors(
+      setAuthors,
+      (error) => console.error("Author suggestions failed to load:", error),
+    );
+  }, []);
 
   useEffect(() => {
     async function loadArticle() {
@@ -439,7 +448,13 @@ export default function EditArticlePage() {
                 style={inputStyle}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                list="article-author-suggestions"
               />
+              <datalist id="article-author-suggestions">
+                {authors.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "18px" }}>
