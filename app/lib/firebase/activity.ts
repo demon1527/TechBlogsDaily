@@ -32,11 +32,12 @@ export async function logAdminActivity(text: string) {
 export function subscribeToAdminActivity(
   onData: (items: AdminActivity[]) => void,
   onError: (error: Error) => void,
+  pageSize = 10,
 ) {
   const activityQuery = query(
     collection(db, "adminActivity"),
     orderBy("createdAt", "desc"),
-    limit(10),
+    limit(pageSize),
   );
 
   return onSnapshot(
