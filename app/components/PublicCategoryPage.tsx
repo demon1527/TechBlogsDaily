@@ -7,7 +7,7 @@ import BackButton from "./BackButton";
 import PostCard from "./PostCard";
 
 import {
-  getPublishedArticles,
+  getPublishedArticlesByCategory,
   type Article,
 } from "../lib/firebase/articles";
 import type { Category } from "../lib/firebase/categories";
@@ -40,7 +40,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
+    readTime: \`\${Math.max(1, Math.ceil(words.length / 200))} min read\`,
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
@@ -66,18 +66,9 @@ export default function PublicCategoryPage({
 
     async function loadArticles() {
       try {
-        const articles = await getPublishedArticles();
+        const articles = await getPublishedArticlesByCategory(categoryName);
         if (!active) return;
-
-        const matchingArticles = articles
-          .filter(
-            (article) =>
-              article.category.trim().toLowerCase() ===
-              categoryName.trim().toLowerCase(),
-          )
-          .map(toPost);
-
-        setPosts(matchingArticles);
+        setPosts(articles.map(toPost));
       } catch (err) {
         console.error("Failed to load category articles:", err);
         if (active) setError(true);
@@ -107,7 +98,7 @@ export default function PublicCategoryPage({
             : error
               ? "Unable to load stories."
               : posts.length > 0
-                ? `${posts.length} ${posts.length === 1 ? "story" : "stories"} in this topic.`
+                ? \`\${posts.length} \${posts.length === 1 ? "story" : "stories"} in this topic.\`
                 : "No stories in this topic yet. Check back soon."}
         </p>
       </section>
@@ -131,7 +122,7 @@ export default function PublicCategoryPage({
                 .filter((category) => category.slug !== categorySlug)
                 .map((category) => (
                   <Link
-                    href={`/category/${category.slug}`}
+                    href={\`/category/\${category.slug}\`}
                     key={category.id}
                   >
                     {category.name} <span>&#8594;</span>
