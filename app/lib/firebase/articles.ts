@@ -6,6 +6,7 @@ import {
   documentId,
   endBefore,
   getDocs,
+  getCountFromServer,
   limit,
   limitToLast,
   onSnapshot,
@@ -22,6 +23,7 @@ import {
 
 import { db } from "./firestore";
 import { sanitizeArticleHtml } from "../security/sanitize";
+import { logAdminActivity } from "./activity";
 
 export type ArticleStatus = "draft" | "published" | "scheduled";
 
@@ -66,6 +68,25 @@ export type PublishedArticlePage = {
   hasNext: boolean;
   firstCursor: ArticleCursor | null;
   lastCursor: ArticleCursor | null;
+};
+
+export type AdminArticleCursor = {
+  updatedAt: number;
+  id: string;
+};
+
+export type AdminArticlePage = {
+  articles: Article[];
+  hasNext: boolean;
+  firstCursor: AdminArticleCursor | null;
+  lastCursor: AdminArticleCursor | null;
+};
+
+export type AdminArticleCounts = {
+  total: number;
+  published: number;
+  draft: number;
+  scheduled: number;
 };
 
 function toDate(value: unknown): Date | null {
@@ -271,6 +292,111 @@ export async function getPublishedArticlesPage({
   };
 }
 
+
+function toAdminCursor(article: Article | undefined): AdminArticleCursor | null {
+  if (!article?.updatedAt) return null;
+
+  return {
+    updatedAt: article.updatedAt.getTime(),
+    id: article.id,
+  };
+}
+
+export async function getAdminArticleCounts(): Promise<AdminArticleCounts> {
+  const articles = collection(db, "articles");
+  const [total, published, draft, scheduled] = await Promise.all([
+    getCountFromServer(articles),
+    getCountFromServer(query(articles, where("status", "==", "published"))),
+    getCountFromServer(query(articles, where("status", "==", "draft"))),
+    getCountFromServer(query(articles, where("status", "==", "scheduled"))),
+  ]);
+
+  return {
+    total: total.data().count,
+    published: published.data().count,
+    draft: draft.data().count,
+    scheduled: scheduled.data().count,
+  };
+}
+
+export async function getRecentAdminArticles(pageSize = 5): Promise<Article[]> {
+  const recentQuery = query(
+    collection(db, "articles"),
+    orderBy("updatedAt", "desc"),
+    limit(pageSize),
+  );
+
+  return mapSnapshot(await getDocs(recentQuery));
+}
+
+export async function getAdminArticlesPage({
+  pageSize = 20,
+  status,
+  after,
+  before,
+}: {
+  pageSize?: number;
+  status?: ArticleStatus;
+  after?: AdminArticleCursor;
+  before?: AdminArticleCursor;
+} = {}): Promise<AdminArticlePage> {
+  const articles = collection(db, "articles");
+  const baseQuery = status
+    ? query(
+        articles,
+        where("status", "==", status),
+        orderBy("updatedAt", "desc"),
+        orderBy(documentId(), "desc"),
+      )
+    : query(
+        articles,
+        orderBy("updatedAt", "desc"),
+        orderBy(documentId(), "desc"),
+      );
+
+  let snapshot;
+
+  if (before) {
+    snapshot = await getDocs(
+      query(
+        baseQuery,
+        endBefore(Timestamp.fromMillis(before.updatedAt), before.id),
+        limitToLast(pageSize),
+      ),
+    );
+  } else if (after) {
+    snapshot = await getDocs(
+      query(
+        baseQuery,
+        startAfter(Timestamp.fromMillis(after.updatedAt), after.id),
+        limit(pageSize + 1),
+      ),
+    );
+  } else {
+    snapshot = await getDocs(query(baseQuery, limit(pageSize + 1)));
+  }
+
+  let documents = snapshot.docs;
+  const hasNext = before ? true : documents.length > pageSize;
+
+  if (documents.length > pageSize) {
+    documents = before
+      ? documents.slice(-pageSize)
+      : documents.slice(0, pageSize);
+  }
+
+  const pageArticles = documents.map((document) =>
+    mapArticle(document.id, document.data()),
+  );
+
+  return {
+    articles: pageArticles,
+    hasNext,
+    firstCursor: toAdminCursor(pageArticles[0]),
+    lastCursor: toAdminCursor(pageArticles[pageArticles.length - 1]),
+  };
+}
+
 export function subscribeToArticles(
   onData: (articles: Article[]) => void,
   onError: (error: Error) => void,
@@ -347,6 +473,7 @@ export function subscribeToFeaturedArticles(
 
 export async function deleteArticle(id: string) {
   await deleteDoc(doc(db, "articles", id));
+  await logAdminActivity("Deleted an article");
 }
 
 export async function createArticle(data: ArticleInput) {
@@ -368,7 +495,9 @@ export async function createArticle(data: ArticleInput) {
     scheduledAt: data.scheduledAt,
   };
 
-  return await addDoc(collection(db, "articles"), articleData);
+  const created = await addDoc(collection(db, "articles"), articleData);
+  await logAdminActivity("Created article: " + data.title.trim());
+  return created;
 }
 
 export async function updateArticle(
@@ -393,6 +522,7 @@ export async function updateArticle(
   };
 
   await updateDoc(doc(db, "articles", id), articleData);
+  await logAdminActivity("Updated article: " + data.title.trim());
 }
 
 export async function setArticleFeatured(
@@ -404,4 +534,7 @@ export async function setArticleFeatured(
     featuredAt: featured ? serverTimestamp() : null,
     updatedAt: serverTimestamp(),
   });
+  await logAdminActivity(
+    featured ? "Added an article to Featured" : "Removed an article from Featured",
+  );
 }
