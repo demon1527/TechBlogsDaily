@@ -180,22 +180,28 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
           <BackButton />
         </div>
 
-        <header className="post-header">
-          <Link
-            href={`/category/${toSlug(post.category)}`}
-            className="article-category"
-          >
-            {post.category.toUpperCase()}
-          </Link>
+        <header className="post-header post-header-with-ad">
+          <div className="post-header-content">
+            <Link
+              href={`/category/${toSlug(post.category)}`}
+              className="article-category"
+            >
+              {post.category.toUpperCase()}
+            </Link>
 
-          <h1>{post.title}</h1>
-          <p className="post-description">{post.description}</p>
+            <h1>{post.title}</h1>
+            <p className="post-description">{post.description}</p>
 
-          <div className="post-meta">
-            <span>{post.author || "TechBlogsDaily Editorial"}</span>
-            <span>{formatDate(displayPost.date)}</span>
-            <span>{displayPost.readTime}</span>
+            <div className="post-meta">
+              <span>{post.author || "TechBlogsDaily Editorial"}</span>
+              <span>{formatDate(displayPost.date)}</span>
+              <span>{displayPost.readTime}</span>
+            </div>
           </div>
+
+          <aside className="post-header-ad">
+            <AdSlot name="post-top" height={250} />
+          </aside>
         </header>
 
         {post.imageUrl ? (
