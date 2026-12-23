@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "../../lib/site";
 import ContactEmail from "../../components/ContactEmail";
-import BackButton from "../../components/BackButton";
+import PageHero from "../../components/PageHero";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 export default function Contact() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">CONTACT</span>
-        <h1>Talk to the team.</h1>
-        <p>Questions, corrections, partnerships or story ideas are all welcome.</p>
-      </section>
+      <PageHero
+        eyebrow="CONTACT"
+        title="Talk to the team."
+        description="Questions, corrections, partnerships or story ideas are all welcome."
+        adName="contact-hero"
+      />
 
       <div className="prose page-prose">
         <h2>Email us</h2>
