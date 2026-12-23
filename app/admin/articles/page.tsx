@@ -141,7 +141,7 @@ export default function AdminArticlesPage() {
     setActionError("");
 
     try {
-      await deleteArticle(pendingDelete.id);
+      await deleteArticle(pendingDelete.id, pendingDelete.title);
       setPendingDelete(null);
       setCurrentPage(1);
       setCursor({});
