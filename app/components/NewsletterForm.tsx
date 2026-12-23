@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { subscribeToNewsletter } from "../lib/firebase/newsletter";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 type FormStatus = "idle" | "loading" | "error" | "duplicate" | "done";
 
 export default function NewsletterForm() {
+  const { newsletterEnabled } = useSiteSettings();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -42,6 +44,14 @@ export default function NewsletterForm() {
         );
       }
     }
+  }
+
+  if (!newsletterEnabled) {
+    return (
+      <p className="form-message" role="status">
+        Newsletter signups are temporarily paused.
+      </p>
+    );
   }
 
   if (status === "done") {
