@@ -12,6 +12,8 @@ import {
   type AdminActivity,
 } from "./firebase/activity";
 
+export type ArticleStyle = "ai" | "space" | "engineering";
+
 export type AdminArticle = {
   id: string;
   title: string;
