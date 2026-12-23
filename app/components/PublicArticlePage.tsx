@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import {
-  getPublishedArticles,
+  getPublishedArticleBySlug,
+  getRelatedPublishedArticles,
   type Article,
 } from "../lib/firebase/articles";
 
@@ -47,7 +48,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
+    readTime: \`\${Math.max(1, Math.ceil(words.length / 200))} min read\`,
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
@@ -62,34 +63,49 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadArticle() {
       try {
-        const articles = await getPublishedArticles();
+        const found = await getPublishedArticleBySlug(slug);
 
-        const found = articles.find((article) => article.slug === slug);
+        if (!active) return;
 
         if (!found) {
           setPost(null);
+          setRelated([]);
           return;
         }
 
         setPost(found);
 
-        setRelated(
-          articles
-            .filter((article) => article.slug !== slug)
-            .slice(0, 3)
-            .map(toPost)
-        );
+        try {
+          const relatedArticles = await getRelatedPublishedArticles(
+            found.category,
+            found.id,
+            3,
+          );
+
+          if (active) setRelated(relatedArticles.map(toPost));
+        } catch (relatedError) {
+          console.error("Failed to load related articles:", relatedError);
+          if (active) setRelated([]);
+        }
       } catch (err) {
         console.error("Failed to load article:", err);
-        setError(true);
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
+    setLoading(true);
+    setError(false);
     loadArticle();
+
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   if (loading) {
@@ -134,14 +150,13 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
 
         <header className="post-header">
           <Link
-            href={`/category/${toSlug(post.category)}`}
+            href={\`/category/\${toSlug(post.category)}\`}
             className="article-category"
           >
             {post.category.toUpperCase()}
           </Link>
 
           <h1>{post.title}</h1>
-
           <p className="post-description">{post.description}</p>
 
           <div className="post-meta">
@@ -160,7 +175,7 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
             />
           </div>
         ) : (
-          <div className={`post-art latest-art ${displayPost.style}`}>
+          <div className={\`post-art latest-art \${displayPost.style}\`}>
             <span className="latest-art-symbol">
               {symbols[displayPost.style]}
             </span>
@@ -189,8 +204,8 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
           </div>
 
           <div className="latest-grid">
-            {related.map((p, i) => (
-              <PostCard post={p} index={i} key={p.slug} />
+            {related.map((item, index) => (
+              <PostCard post={item} index={index} key={item.slug} />
             ))}
           </div>
         </section>
