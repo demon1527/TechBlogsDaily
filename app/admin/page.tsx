@@ -1,150 +1,142 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  STATUS_LABEL,
+  useAdminDashboardData,
+  dateCaption,
   formatAdminDate,
-  useAdminData,
+  STATUS_LABEL,
 } from "../lib/admin-data";
-import { ArticleThumb, IconArrow, IconFile, IconFolder, IconPlus } from "./icons";
-
-function greetingFor(hour: number) {
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 export default function AdminDashboard() {
-  const { articles, activity } = useAdminData();
+  const { stats, recent, activity, loading, error } = useAdminDashboardData();
 
-  // Time of day is read in the browser so it matches the admin's own clock.
-  const [greeting, setGreeting] = useState("Welcome back");
-  useEffect(() => {
-    setGreeting(greetingFor(new Date().getHours()));
-  }, []);
-
-  const counts = useMemo(
-    () => ({
-      total: articles.length,
-      published: articles.filter((a) => a.status === "published").length,
-      draft: articles.filter((a) => a.status === "draft").length,
-      scheduled: articles.filter((a) => a.status === "scheduled").length,
-    }),
-    [articles],
-  );
-
-  const recent = useMemo(
-    () =>
-      [...articles]
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        .slice(0, 5),
-    [articles],
-  );
-
-  const stats = [
-    { label: "Total articles", value: counts.total, tone: "total" },
-    { label: "Published", value: counts.published, tone: "published" },
-    { label: "Drafts", value: counts.draft, tone: "draft" },
-    { label: "Scheduled", value: counts.scheduled, tone: "scheduled" },
+  const statCards = [
+    { label: "Total Articles", value: stats.total, icon: "▤", tone: "yellow" },
+    { label: "Published", value: stats.published, icon: "↗", tone: "green" },
+    { label: "Drafts", value: stats.draft, icon: "✎", tone: "blue" },
+    { label: "Scheduled", value: stats.scheduled, icon: "◷", tone: "purple" },
   ];
 
   return (
     <>
       <header className="tp-admin-heading">
         <div>
-          <p className="tp-admin-eyebrow">DASHBOARD</p>
-          <h1>{greeting}, Admin.</h1>
-          <p>Here is what is happening at TechBlogsDaily.</p>
+          <p className="tp-admin-eyebrow">OVERVIEW</p>
+          <h1>Dashboard</h1>
+          <p>Welcome back. Here is what is happening with your publication.</p>
         </div>
+
+        <Link href="/admin/articles/new" className="tp-btn">
+          + New Article
+        </Link>
       </header>
 
-      <section className="tp-admin-stats" aria-label="Article statistics">
-        {stats.map((stat) => (
-          <article className="tp-admin-card tp-stat" key={stat.label}>
-            <p>
-              <span className={`tp-stat-dot ${stat.tone}`} aria-hidden="true" />
-              {stat.label}
-            </p>
-            <strong>{stat.value}</strong>
-          </article>
+      {error && (
+        <p role="alert" className="tp-admin-error">
+          {error}
+        </p>
+      )}
+
+      <section className="tp-admin-stats">
+        {statCards.map((stat) => (
+          <div className="tp-admin-stat" key={stat.label}>
+            <div className="tp-admin-stat-top">
+              <span>{stat.label}</span>
+              <span className={`tp-admin-stat-icon ${stat.tone}`}>
+                {stat.icon}
+              </span>
+            </div>
+
+            <strong>{loading ? "—" : stat.value.toLocaleString()}</strong>
+            <small>Current Firestore count</small>
+          </div>
         ))}
       </section>
 
-      <div className="tp-dash-grid">
-        <section className="tp-admin-card tp-dash-recent" aria-labelledby="recent-heading">
-          <div className="tp-card-head">
-            <h2 id="recent-heading">Recent articles</h2>
-            <Link href="/admin/articles" className="tp-card-link">
-              View all <IconArrow size={14} />
-            </Link>
+      <section className="tp-admin-card tp-admin-recent">
+        <div className="tp-admin-card-head">
+          <div>
+            <p className="tp-admin-eyebrow">CONTENT</p>
+            <h2>Recent Articles</h2>
           </div>
 
-          {recent.length === 0 ? (
-            <p className="tp-card-empty">No articles yet. Create your first post.</p>
-          ) : (
-            <ul className="tp-recent-list">
-              {recent.map((article) => (
-                <li key={article.id}>
-                  <Link href={`/admin/articles/${article.id}`} className="tp-recent-row">
-                    <ArticleThumb style={article.style} />
-                    <span className="tp-recent-text">
-                      <strong>{article.title}</strong>
-                      <small>
-                        {article.category} &middot; {formatAdminDate(article.date)}
-                      </small>
-                    </span>
-                    <span className={`tp-status-pill ${article.status}`}>
-                      <i aria-hidden="true" />
-                      {STATUS_LABEL[article.status]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <div className="tp-dash-side">
-          <section className="tp-admin-card" aria-labelledby="actions-heading">
-            <div className="tp-card-head">
-              <h2 id="actions-heading">Quick actions</h2>
-            </div>
-            <div className="tp-actions">
-              <Link href="/admin/articles/new" className="tp-action primary">
-                <IconPlus size={18} /> New Post
-              </Link>
-              <Link href="/admin/articles" className="tp-action">
-                <IconFile size={18} /> Manage Articles
-              </Link>
-              <Link href="/admin/categories" className="tp-action">
-                <IconFolder size={18} /> Manage Categories
-              </Link>
-            </div>
-          </section>
-
-          <section className="tp-admin-card" aria-labelledby="activity-heading">
-            <div className="tp-card-head">
-              <h2 id="activity-heading">Recent activity</h2>
-            </div>
-            {activity.length === 0 ? (
-              <p className="tp-card-empty">Nothing yet.</p>
-            ) : (
-              <ul className="tp-activity">
-                {activity.slice(0, 6).map((item) => (
-                  <li key={item.id}>
-                    <span className="tp-activity-dot" aria-hidden="true" />
-                    <span>
-                      {item.text}
-                      <small>{formatAdminDate(item.date)}</small>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <Link href="/admin/articles" className="tp-admin-view">
+            View all →
+          </Link>
         </div>
-      </div>
+
+        {loading ? (
+          <p>Loading recent articles...</p>
+        ) : recent.length === 0 ? (
+          <p>No articles yet. Create your first article to get started.</p>
+        ) : (
+          <div className="tp-admin-table-wrap">
+            <table className="tp-admin-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                  <th />
+                </tr>
+              </thead>
+
+              <tbody>
+                {recent.map((article) => (
+                  <tr key={article.id}>
+                    <td>
+                      <strong>{article.title}</strong>
+                      <small>{article.author || "No author"}</small>
+                    </td>
+                    <td>{article.category}</td>
+                    <td>
+                      <span className={`tp-status ${article.status}`}>
+                        {STATUS_LABEL[article.status]}
+                      </span>
+                    </td>
+                    <td>{formatAdminDate(article.date)}</td>
+                    <td>
+                      <Link
+                        href={`/admin/articles/${article.id}`}
+                        className="tp-admin-view"
+                      >
+                        Edit
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="tp-admin-card tp-admin-recent" style={{ marginTop: "22px" }}>
+        <div className="tp-admin-card-head">
+          <div>
+            <p className="tp-admin-eyebrow">AUDIT TRAIL</p>
+            <h2>Recent Activity</h2>
+          </div>
+        </div>
+
+        {activity.length === 0 ? (
+          <p>No administrator activity recorded yet.</p>
+        ) : (
+          <div className="tp-activity-list">
+            {activity.map((item) => (
+              <div className="tp-activity-item" key={item.id}>
+                <span className="tp-activity-dot" />
+                <div>
+                  <strong>{item.text}</strong>
+                  <small>{formatAdminDate(item.date)}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </>
   );
 }
