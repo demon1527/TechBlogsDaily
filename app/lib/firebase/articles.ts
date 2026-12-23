@@ -181,6 +181,27 @@ export async function getLatestPublishedArticles(
   return mapSnapshot(await getDocs(articlesQuery));
 }
 
+
+export async function getPublishedArticleCountsByCategory(
+  categories: string[],
+): Promise<Record<string, number>> {
+  const results = await Promise.all(
+    categories.map(async (category) => {
+      const count = await getCountFromServer(
+        query(
+          collection(db, "articles"),
+          where("status", "==", "published"),
+          where("category", "==", category),
+        ),
+      );
+
+      return [category.trim().toLowerCase(), count.data().count] as const;
+    }),
+  );
+
+  return Object.fromEntries(results);
+}
+
 export async function getPublishedArticlesByCategory(
   category: string,
 ): Promise<Article[]> {
