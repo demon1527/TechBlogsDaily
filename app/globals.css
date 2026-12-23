@@ -3513,3 +3513,54 @@ body {
     min-height: 200px;
   }
 }
+
+
+:root[data-theme="light"] .hero h1,
+:root[data-theme="light"] .visual-caption h2,
+:root[data-theme="light"] .page-hero h1,
+:root[data-theme="light"] .section-heading h2,
+:root[data-theme="light"] .post-header h1,
+:root[data-theme="light"] .latest-card-copy h3,
+:root[data-theme="light"] .featured-copy h3,
+:root[data-theme="light"] .featured-extra-copy h3,
+:root[data-theme="light"] .topic-name {
+  color: #171717;
+}
+
+:root[data-theme="light"] .page-hero p,
+:root[data-theme="light"] .post-description,
+:root[data-theme="light"] .post-meta,
+:root[data-theme="light"] .section-heading p,
+:root[data-theme="light"] .topic-count,
+:root[data-theme="light"] .hero-description {
+  color: #5e5e5e;
+}
+
+:root[data-theme="light"] .post-art {
+  background: #f0f0ed;
+}
+
+:root[data-theme="light"] .post-header-content .article-category {
+  color: #8a6900;
+}
+
+:root[data-theme="light"] .prose h2,
+:root[data-theme="light"] .prose h3,
+:root[data-theme="light"] .prose strong {
+  color: #171717;
+}
+
+:root[data-theme="light"] .secondary-button {
+  border-color: rgba(0, 0, 0, 0.22);
+  color: #171717;
+}
+
+:root[data-theme="light"] .secondary-button:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme="light"] .post-header-ad .ad-slot,
+:root[data-theme="light"] .page-hero-ad .ad-slot {
+  background: #f5f5f2;
+  color: #777;
+}
