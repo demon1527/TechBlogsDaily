@@ -318,3 +318,35 @@ test("ad placement configuration is public-readable and admin-managed", async ()
   }));
   await assertSucceeds(deleteDoc(placementRef));
 });
+
+test("public site settings are readable by visitors and editable only by admins", async () => {
+  const settings = {
+    contactEmail: "editor@example.com",
+    footerTagline: "Technology, science and innovation.",
+    newsletterEnabled: true,
+    adsEnabled: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const adminRef = doc(admin, "siteSettings", "public");
+  const publicRef = doc(anon, "siteSettings", "public");
+
+  await assertSucceeds(getDoc(publicRef));
+  await assertFails(setDoc(doc(user, "siteSettings", "public"), settings));
+  await assertSucceeds(setDoc(adminRef, settings));
+  await assertSucceeds(getDoc(publicRef));
+  await assertFails(updateDoc(doc(user, "siteSettings", "public"), {
+    adsEnabled: true,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(setDoc(doc(admin, "siteSettings", "private"), settings));
+  await assertFails(updateDoc(adminRef, {
+    contactEmail: "not-an-email",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(adminRef, {
+    newsletterEnabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(adminRef));
+});
