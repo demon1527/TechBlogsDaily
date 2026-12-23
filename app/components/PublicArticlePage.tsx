@@ -15,6 +15,7 @@ import {
   type Post,
 } from "../lib/posts";
 
+import { sanitizeArticleHtml } from "../lib/security/sanitize";
 import BackButton from "./BackButton";
 import PostCard from "./PostCard";
 import AdSlot from "./AdSlot";
@@ -168,7 +169,7 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
 
         <div
           className="prose"
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(post.content) }}
         />
 
         <Link href="/blog" className="back-link">

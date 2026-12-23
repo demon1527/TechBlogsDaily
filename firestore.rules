@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// Anything not matched here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Keep the UID list in step with app/lib/firebase/admin.ts (a test checks this).
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.uid in [
+          'cZtB7jUCLoMRyTx47qRxOzi4Xhf2',
+          'U5pOqTAD83VFxzU3KWgqGnbsFyW2'
+        ]
+      );
+    }
+
+    function isSlug(value) {
+      return value is string
+        && value.size() <= 200
+        && value.matches('[a-z0-9]+(-[a-z0-9]+)*');
+    }
+
+    function isText(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function articleFields() {
+      return [
+        'title', 'slug', 'description', 'content', 'category', 'imageUrl',
+        'featured', 'featuredAt', 'status', 'author', 'createdAt', 'updatedAt',
+        'publishedAt', 'scheduledAt',
+        // written by the sample-article migration
+        'legacy', 'readTime', 'style'
+      ];
+    }
+
+    function validArticle(d) {
+      return isText(d.title, 1, 300)
+        && isSlug(d.slug)
+        && isText(d.description, 1, 1000)
+        && isText(d.content, 1, 900000)
+        && isText(d.category, 1, 100)
+        && isText(d.author, 0, 120)
+        && d.featured is bool
+        && d.status in ['draft', 'scheduled', 'published']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp
+        && (d.status != 'published' || d.publishedAt is timestamp)
+        && (d.status != 'scheduled' || d.scheduledAt is timestamp);
+    }
+
+    // Empty, HTTPS, or a path on this site.
+    function validImageUrl(url) {
+      return isText(url, 0, 2000)
+        && (url == '' || url.matches('https://[^ ]+|/[^/ ][^ ]*'));
+    }
+
+    match /articles/{articleId} {
+      // Public queries must filter on status == 'published'.
+      allow read: if isAdmin() || resource.data.status == 'published';
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(articleFields())
+        && validArticle(request.resource.data)
+        && validImageUrl(request.resource.data.imageUrl);
+
+      // Only changed keys are restricted, so older documents stay editable.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(articleFields())
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['createdAt'])
+        && validArticle(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['imageUrl'])
+            || validImageUrl(request.resource.data.imageUrl));
+
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys()
+             .hasOnly(['name', 'slug', 'createdAt', 'updatedAt'])
+        && isText(request.resource.data.name, 1, 100)
+        && isSlug(request.resource.data.slug);
+
+      allow delete: if isAdmin();
+    }
+  }
+}

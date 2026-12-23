@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase/auth";
-import { ADMIN_UIDS } from "../../lib/firebase/admin";
+import { isAdminUser } from "../../lib/firebase/admin";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -19,7 +19,7 @@ export default function AdminLogin() {
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
 
-      if (!ADMIN_UIDS.includes(result.user.uid)) {
+      if (!(await isAdminUser(result.user))) {
         await signOut(auth);
         throw new Error("This account is not authorised to access the admin panel.");
       }

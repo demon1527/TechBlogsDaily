@@ -1,0 +1,109 @@
+import { after, before, beforeEach, test } from "node:test";
+import { readFileSync } from "node:fs";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, query,
+  serverTimestamp, setDoc, updateDoc, where,
+} from "firebase/firestore";
+
+const ADMIN_UID = "cZtB7jUCLoMRyTx47qRxOzi4Xhf2";
+let env, anon, user, admin, claimAdmin;
+
+const article = (extra = {}) => ({
+  title: "Title", slug: "title", description: "Summary", content: "<p>Body</p>",
+  category: "Technology", imageUrl: "", featured: false, featuredAt: null,
+  status: "published", author: "Admin", createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(), publishedAt: serverTimestamp(), scheduledAt: null,
+  ...extra,
+});
+const draft = () => article({ status: "draft", publishedAt: null });
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-techblogsdaily",
+    firestore: { rules: readFileSync("firestore.rules", "utf8") },
+  });
+  anon = env.unauthenticatedContext().firestore();
+  user = env.authenticatedContext("someone-else").firestore();
+  admin = env.authenticatedContext(ADMIN_UID).firestore();
+  claimAdmin = env.authenticatedContext("new-editor", { admin: true }).firestore();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "articles/live"), article());
+    await setDoc(doc(db, "articles/draft"), draft());
+    await setDoc(doc(db, "articles/later"), article({
+      status: "scheduled", publishedAt: null, scheduledAt: new Date("2030-01-01"),
+    }));
+    // An older document with an HTTP image and an unknown field.
+    await setDoc(doc(db, "articles/old"), article({
+      imageUrl: "http://example.com/a.png", somethingExtra: 1,
+    }));
+  });
+});
+
+after(() => env.cleanup());
+
+test("visitors read published articles only", async () => {
+  for (const db of [anon, user]) {
+    await assertSucceeds(getDoc(doc(db, "articles/live")));
+    await assertSucceeds(getDocs(query(collection(db, "articles"), where("status", "==", "published"))));
+    await assertFails(getDoc(doc(db, "articles/draft")));
+    await assertFails(getDoc(doc(db, "articles/later")));
+    await assertFails(getDocs(collection(db, "articles")));
+    await assertFails(getDocs(query(collection(db, "articles"), where("status", "==", "draft"))));
+  }
+});
+
+test("visitors and ordinary accounts cannot write", async () => {
+  for (const db of [anon, user]) {
+    await assertFails(addDoc(collection(db, "articles"), article()));
+    await assertFails(updateDoc(doc(db, "articles/live"), { featured: true }));
+    await assertFails(deleteDoc(doc(db, "articles/live")));
+    await assertFails(setDoc(doc(db, "categories/x"), { name: "X", slug: "x" }));
+    await assertFails(setDoc(doc(db, "settings/site"), { a: 1 }));
+  }
+});
+
+test("administrators can do what the CMS does", async () => {
+  for (const db of [admin, claimAdmin]) {
+    await assertSucceeds(getDocs(collection(db, "articles")));
+    await assertSucceeds(addDoc(collection(db, "articles"), article()));
+    await assertSucceeds(addDoc(collection(db, "articles"), draft()));
+  }
+  await assertSucceeds(updateDoc(doc(admin, "articles/draft"), {
+    status: "published", publishedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(doc(admin, "articles/old"), {
+    featured: true, featuredAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(getDoc(doc(admin, "articles/legacy-missing")));
+  await assertSucceeds(setDoc(doc(admin, "articles/legacy-x"), article({
+    createdAt: new Date(), updatedAt: new Date(), publishedAt: new Date(),
+    legacy: true, readTime: "4 min read", style: "ai",
+  })));
+  await assertSucceeds(addDoc(collection(admin, "categories"), {
+    name: "Space", slug: "space", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(doc(admin, "articles/live")));
+});
+
+test("invalid data is rejected even from administrators", async () => {
+  const bad = [
+    { title: "" }, { slug: "Bad Slug" }, { status: "hidden" }, { featured: "yes" },
+    { imageUrl: "javascript:alert(1)" }, { extra: 1 },
+    { status: "scheduled", scheduledAt: null },
+  ];
+  for (const change of bad) {
+    await assertFails(addDoc(collection(admin, "articles"), article(change)));
+  }
+  await assertFails(updateDoc(doc(admin, "articles/live"), { createdAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(admin, "articles/live"), { imageUrl: "http://example.com/b.png" }));
+});

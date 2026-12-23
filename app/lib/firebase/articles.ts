@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 
 import { db } from "./firestore";
+import { sanitizeArticleHtml } from "../security/sanitize";
 
 export type ArticleStatus = "draft" | "published" | "scheduled";
 
@@ -180,7 +181,7 @@ export async function createArticle(data: ArticleInput) {
     title: data.title,
     slug: data.slug,
     description: data.description,
-    content: data.content,
+    content: sanitizeArticleHtml(data.content),
     category: data.category,
     imageUrl: data.imageUrl,
     featured: false,
@@ -205,7 +206,7 @@ export async function updateArticle(
     title: data.title,
     slug: data.slug,
     description: data.description,
-    content: data.content,
+    content: sanitizeArticleHtml(data.content),
     category: data.category,
     imageUrl: data.imageUrl,
     status: data.status,

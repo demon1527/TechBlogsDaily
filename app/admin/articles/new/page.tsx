@@ -7,6 +7,11 @@ import {
   createArticle,
   type ArticleInput,
 } from "../../../lib/firebase/articles";
+import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import {
+  isSafeImageUrl,
+  normalizeLinkUrl,
+} from "../../../lib/security/urls";
 
 const categories = [
   "Artificial Intelligence",
@@ -59,14 +64,21 @@ const [previewContent, setPreviewContent] = useState("");
   function insertLink() {
     const url = window.prompt("Enter the URL:");
 
-    if (url) {
-      formatText("createLink", url);
+    if (!url) return;
+
+    const safeUrl = normalizeLinkUrl(url);
+
+    if (!safeUrl) {
+      setError("Links must be web (http/https) or email (mailto:) addresses.");
+      return;
     }
+
+    formatText("createLink", safeUrl);
   }
   function openPreview() {
   const content = editorRef.current?.innerHTML.trim() ?? "";
 
-  setPreviewContent(content);
+  setPreviewContent(sanitizeArticleHtml(content));
   setPreviewOpen(true);
 }
 
@@ -92,6 +104,11 @@ const [previewContent, setPreviewContent] = useState("");
 
     if (!content || content === "<br>") {
       setError("Please write some article content.");
+      return;
+    }
+
+    if (!isSafeImageUrl(imageUrl.trim())) {
+      setError("The image URL must start with https://");
       return;
     }
 

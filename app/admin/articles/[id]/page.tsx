@@ -10,6 +10,11 @@ import {
   type ArticleInput,
   type ArticleStatus,
 } from "../../../lib/firebase/articles";
+import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import {
+  isSafeImageUrl,
+  normalizeLinkUrl,
+} from "../../../lib/security/urls";
 
 const categories = [
   "Artificial Intelligence",
@@ -81,7 +86,7 @@ export default function EditArticlePage() {
         setScheduledAt(toLocalDateTime(found.scheduledAt));
 
         if (editorRef.current) {
-          editorRef.current.innerHTML = found.content;
+          editorRef.current.innerHTML = sanitizeArticleHtml(found.content);
         }
       } catch (err) {
         console.error("Failed to load article:", err);
@@ -96,7 +101,7 @@ export default function EditArticlePage() {
 
   useEffect(() => {
     if (article && editorRef.current) {
-      editorRef.current.innerHTML = article.content;
+      editorRef.current.innerHTML = sanitizeArticleHtml(article.content);
     }
   }, [article]);
 
@@ -108,9 +113,16 @@ export default function EditArticlePage() {
   function insertLink() {
     const url = window.prompt("Enter the URL:");
 
-    if (url) {
-      formatText("createLink", url);
+    if (!url) return;
+
+    const safeUrl = normalizeLinkUrl(url);
+
+    if (!safeUrl) {
+      setError("Links must be web (http/https) or email (mailto:) addresses.");
+      return;
     }
+
+    formatText("createLink", safeUrl);
   }
 
   async function handleSave(
@@ -137,6 +149,11 @@ export default function EditArticlePage() {
 
     if (!content || content === "<br>") {
       setError("Please write some article content.");
+      return;
+    }
+
+    if (!isSafeImageUrl(imageUrl.trim())) {
+      setError("The image URL must start with https://");
       return;
     }
 
