@@ -1832,3 +1832,130 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---------- Advertisement placement management ---------- */
+
+.tp-ads-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.tp-toggle-row {
+  display: flex !important;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px !important;
+}
+
+.tp-toggle-row input {
+  width: 16px !important;
+  height: 16px;
+  accent-color: #c6a12c;
+}
+
+.tp-ads-suggestions {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #efefeb;
+}
+
+.tp-ads-suggestions > strong {
+  margin-bottom: 3px;
+  color: #777;
+  font-size: 11px;
+}
+
+.tp-ads-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #ecece7;
+  border-radius: 7px;
+  background: #fff;
+  color: #444;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tp-ads-suggestions button:hover {
+  border-color: #d7bb5c;
+  background: #fffaf0;
+}
+
+.tp-ads-suggestions small {
+  color: #999;
+  font-size: 10px;
+}
+
+.tp-ad-placement-list {
+  display: grid;
+}
+
+.tp-ad-placement-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid #f0f0ed;
+}
+
+.tp-ad-placement-item:first-child {
+  border-top: 0;
+}
+
+.tp-ad-placement-item > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.tp-ad-placement-item strong {
+  color: #222;
+  font-size: 12px;
+}
+
+.tp-ad-placement-item small {
+  color: #999;
+  font-size: 10px;
+}
+
+.tp-ad-placement-item span {
+  width: fit-content;
+  margin-top: 3px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tp-ad-placement-item span.enabled {
+  background: #e7f5ed;
+  color: #1f7a4a;
+}
+
+.tp-ad-placement-item span.disabled {
+  background: #efefec;
+  color: #777;
+}
+
+@media (max-width: 950px) {
+  .tp-ads-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .tp-ad-placement-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
