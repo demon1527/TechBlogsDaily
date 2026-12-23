@@ -3462,3 +3462,54 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---------- Article heading with right-side ad ---------- */
+
+.post-header-with-ad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: center;
+  gap: 24px;
+  text-align: left;
+}
+
+.post-header-content {
+  min-width: 0;
+}
+
+.post-header-content h1 {
+  text-align: left;
+}
+
+.post-header-content .post-description {
+  text-align: left;
+}
+
+.post-header-ad {
+  width: 100%;
+  min-width: 0;
+}
+
+.post-header-ad .ad-slot {
+  width: 100%;
+  min-height: 250px;
+  height: 250px;
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .post-header-with-ad {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .post-header-ad {
+    max-width: 100%;
+  }
+
+  .post-header-ad .ad-slot {
+    height: 200px;
+    min-height: 200px;
+  }
+}
