@@ -1,14 +1,19 @@
+"use client";
+
 import Link from "next/link";
+import { useSiteSettings } from "./SiteSettingsProvider";
 import Brand from "./Brand";
 
 export default function Footer() {
+  const settings = useSiteSettings();
+
   return (
     <footer className="footer">
       <div className="footer-main">
         <div>
           <Brand className="footer-brand" />
           <p className="footer-description">
-            Exploring the ideas and innovations shaping our world.
+            {settings.footerTagline}
           </p>
         </div>
 
