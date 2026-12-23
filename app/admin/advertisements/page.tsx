@@ -100,8 +100,8 @@ export default function AdminAdvertisementsPage() {
         slotId: form.slotId,
         format: form.format,
       });
-      setSuccess("Advertisement placement saved.");
       resetForm();
+      setSuccess("Advertisement placement saved.");
     } catch (err) {
       console.error("Ad placement save failed:", err);
       setError(
