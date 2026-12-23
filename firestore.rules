@@ -101,6 +101,40 @@ service cloud.firestore {
 
 
 
+
+    match /articleSubmissions/{submissionId} {
+      // Visitors may submit an application but cannot read or alter submissions.
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'title', 'category', 'content', 'status',
+          'originalityConfirmed', 'consent', 'source', 'submittedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isText(request.resource.data.email, 5, 254)
+        && request.resource.data.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.title, 1, 150)
+        && isText(request.resource.data.category, 1, 120)
+        && isText(request.resource.data.content, 100, 15000)
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.originalityConfirmed == true
+        && request.resource.data.consent == true
+        && request.resource.data.source == 'website'
+        && request.resource.data.submittedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && request.resource.data.status in [
+          'pending_review', 'approved', 'rejected',
+          'payment_pending', 'paid', 'published'
+        ]
+        && isText(request.resource.data.adminNotes, 0, 2000)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
     match /siteSettings/{settingsId} {
       allow read: if settingsId == 'public';
 
