@@ -15,7 +15,7 @@ test("removes script execution vectors and unsafe embedded resources", () => {
     '<p onclick="alert(1)">x</p>',
     '<a href="javascript:alert(1)">x</a>',
     '<a href="JaVaScRiPt&#58;alert(1)">x</a>',
-    '<a href="java\\tscript:alert(1)">x</a>',
+    '<a href="java\tscript:alert(1)">x</a>',
     '<a href="data:text/html,<script>alert(1)</script>">x</a>',
     '<a href="//evil.example/path">external protocol-relative link</a>',
     '<img src="//evil.example/tracker.png">',
@@ -33,7 +33,7 @@ test("removes script execution vectors and unsafe embedded resources", () => {
     const cleanHtml = clean(attack);
     assert.doesNotMatch(
       cleanHtml,
-      /<(script|iframe|object|embed|svg|form|input|style|meta)|\\son\\w+=|style=|href="[^"]*(script|data):|(?:href|src)="(?:data:|\\/\\/)/i,
+      /<(script|iframe|object|embed|svg|form|input|style|meta)|\son\w+=|style=|href="[^"]*(script|data):|(?:href|src)="(?:data:|\/\/)/i,
       attack,
     );
   }
@@ -75,7 +75,7 @@ test("rules and frontend list the same admin UIDs", () => {
     readFileSync(file, "utf8").match(pattern)[1].match(/[A-Za-z0-9]{28}/g).sort();
 
   assert.deepEqual(
-    uids("firestore.rules", /request\\.auth\\.uid in \\[([\\s\\S]*?)\\]/),
-    uids("app/lib/firebase/admin.ts", /ADMIN_UIDS = \\[([\\s\\S]*?)\\]/),
+    uids("firestore.rules", /request\.auth\.uid in \[([\s\S]*?)\]/),
+    uids("app/lib/firebase/admin.ts", /ADMIN_UIDS = \[([\s\S]*?)\]/),
   );
 });
