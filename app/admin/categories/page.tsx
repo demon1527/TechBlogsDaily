@@ -107,7 +107,7 @@ export default function AdminSection() {
 
   async function handleDelete(category: Category) {
     const confirmed = window.confirm(
-      \`Are you sure you want to delete "\${category.name}"?\`,
+      "Are you sure you want to delete \"" + category.name + "\"?",
     );
 
     if (!confirmed) return;
