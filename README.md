@@ -1,40 +1,110 @@
 # TechBlogsDaily
 
-Blog website built with vinext (Next.js-style App Router on Vite) and deployed to Cloudflare Workers.
+TechBlogsDaily is a technology, science and innovation publication built with React, TypeScript, Vinext, Vite, Firebase Authentication/Firestore, and Cloudflare Workers.
 
-## Scripts
+## Stack
 
-- `npm run dev` starts the dev server.
-- `npm run build` builds the Cloudflare Worker output.
-- `npm run start` previews the built Worker locally.
-- `npm run deploy` deploys the Cloudflare Worker.
+- React 19 and TypeScript
+- Vinext App Router on Vite
+- Tailwind CSS 4
+- Firebase Authentication and Cloud Firestore
+- Cloudflare Workers and Cloudflare Images
+- DOMPurify for article HTML sanitization
 
-## Structure
+## Project structure
 
-- `app/(public)` is the public website (header and footer).
-- `app/admin` is the admin CMS (sample data for now, Firebase later).
-- `app/lib/posts.ts` holds sample posts and categories until Firestore is connected.
+- `app/(public)/` — public website routes
+- `app/admin/` — administrator CMS
+- `app/components/` — shared public components
+- `app/lib/firebase/` — Firebase configuration and data access
+- `app/lib/security/` — HTML and URL validation
+- `app/lib/scheduler/` — scheduled article publishing
+- `worker/index.ts` — Vinext fetch handler plus Cloudflare scheduled-event handler
+- `firestore.rules` — Firestore security boundary
+- `firestore.indexes.json` — composite indexes for public article queries
 
-## Notes
+## Local development
 
-- AdSense: set `NEXT_PUBLIC_ADSENSE_CLIENT` (for example `ca-pub-1234567890123456`) once the publisher ID is available. Ad placeholders live in `app/components/AdSlot.tsx`.
-- Contact emails in the Contact and Privacy pages are placeholders (`contact@techblogsdaily.com`). Replace them with the client's real address.
+Use Node.js 24 or newer.
 
-## Security
+```bash
+npm ci
+npm run dev
+```
 
-- `firestore.rules` is the real permission boundary. The admin guard in the browser only controls what is displayed.
-- Administrators are accounts with the custom claim `admin: true`, or a UID listed in both `firestore.rules` and `app/lib/firebase/admin.ts`.
-- Article HTML goes through `sanitizeArticleHtml` before it is saved or displayed. Inline styles, classes and embeds are removed.
-- Public article queries must filter on `status == "published"`, or Firestore rejects them.
+Set the Firebase client configuration in the Vite environment before running the app:
 
-### Tests
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
 
-- `npm run typecheck`
-- `npm test` (sanitizer, URL checks, admin list)
-- `npm run test:rules` (needs Java 25; downloads the Firestore emulator on first run)
+Set `NEXT_PUBLIC_ADSENSE_CLIENT` only when the AdSense publisher ID is available.
 
-### Deploying the rules
+The canonical production URL is centralized in `app/lib/site.ts`. Update `SITE_URL` there if the production domain changes.
 
-Deploying replaces the rules currently in the Firebase console, so copy those first. Run `npm run test:rules`, deploy the website, then:
+## Verification
 
-`npx firebase-tools@16.0.1 deploy --only firestore:rules --project <your-project-id>`
+```bash
+npm run typecheck
+npm test
+npm run test:rules
+npm run build
+```
+
+The Firestore rules tests use the Firebase Emulator and require Java 25. CI runs these checks on Node 24.
+
+## Firebase setup and deployment
+
+Review the current Firebase Console rules and indexes before deploying. Deploying replaces the existing rules and indexes for the selected project.
+
+```bash
+npx firebase-tools@16.0.1 deploy --only firestore:rules,firestore:indexes --project <firebase-project-id>
+```
+
+The public article queries use composite indexes declared in `firestore.indexes.json`. Deploy those indexes before relying on the paginated blog, article metadata, featured, category, and sitemap queries.
+
+## Scheduled publishing
+
+The Cloudflare Worker runs the scheduled publishing job every five minutes (UTC). It publishes due Firestore articles whose status is `scheduled` and whose `scheduledAt` timestamp has passed.
+
+The scheduler uses the Firestore REST API with a Google service-account credential. It does not use a Firebase client-side admin bypass.
+
+Before enabling scheduled publishing in the deployed Worker:
+
+1. Create a dedicated Google Cloud service account for the Firebase project.
+2. Grant it the minimum Firestore data access role required to query and update article documents (for example, Cloud Datastore User / `roles/datastore.user`).
+3. Create a JSON key for that service account and keep it private.
+4. In Cloudflare Dashboard, open the `techblogsdaily` Worker, go to **Settings → Variables and Secrets**, and add a **Secret** named `FIREBASE_SERVICE_ACCOUNT`.
+5. Paste the complete service-account JSON as the secret value, then deploy the Worker.
+
+Never commit the service-account JSON or paste its private key into GitHub source files. The scheduler processes at most 50 due articles per invocation, uses an update-time precondition to avoid overwriting a concurrent admin reschedule/cancel action, and retries remaining due items on the next run.
+
+For local scheduled-event testing, use a local `.dev.vars` file containing `FIREBASE_SERVICE_ACCOUNT`. Do not commit that file.
+
+## Admin access
+
+The admin interface uses Firebase Authentication. Firestore rules enforce administrator permissions independently of the client-side route guard.
+
+Current administrator UIDs are maintained in both:
+
+- `app/lib/firebase/admin.ts`
+- `firestore.rules`
+
+A test checks that the lists remain synchronized. The rules also support the Firebase custom claim `admin: true`.
+
+## Content and safety
+
+- Public article queries must include `status == "published"`; drafts and scheduled articles are not publicly readable.
+- Article HTML is sanitized before it is saved or rendered.
+- Article links and image URLs are restricted to safe URL formats.
+- Do not add user-submitted HTML or external embed code to the allowed sanitizer tags without a security review.
+- The admin browser guard is for navigation and user experience; Firestore rules are the actual data permission boundary.
+
+## Contact and advertising
+
+The contact email is currently `techpulse108@gmail.com`. Replace it in `app/lib/site.ts` with the publication's confirmed contact address.
+
+Ad placements are represented by `app/components/AdSlot.tsx`. Configure the AdSense publisher ID only after the account and ad units are ready.
