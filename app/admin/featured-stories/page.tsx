@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import {
-  subscribeToArticles,
+  subscribeToPublishedArticles,
   setArticleFeatured,
   type Article,
 } from "../../lib/firebase/articles";
@@ -16,7 +16,7 @@ export default function AdminSection() {
   const [updatingIds, setUpdatingIds] = useState<string[]>([]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToArticles(
+    const unsubscribe = subscribeToPublishedArticles(
       (firebaseArticles) => {
         const publishedArticles = firebaseArticles
           .filter((article) => article.status === "published")
