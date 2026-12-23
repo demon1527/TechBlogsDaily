@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ContactEmail from "../../components/ContactEmail";
-import BackButton from "../../components/BackButton";
+import PageHero from "../../components/PageHero";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 export default function PrivacyPolicy() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">LEGAL</span>
-        <h1>Privacy Policy</h1>
-        <p>Last updated: December 21, 2026</p>
-      </section>
+      <PageHero
+        eyebrow="LEGAL"
+        title="Privacy Policy"
+        description="Last updated: December 24, 2026"
+        adName="privacy-hero"
+      />
 
       <div className="prose page-prose">
         <p>
