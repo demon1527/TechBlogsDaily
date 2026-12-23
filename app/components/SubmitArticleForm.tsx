@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   subscribeToCategories,
   type Category,
-} from "../../lib/firebase/categories";
-import { createArticleSubmission } from "../../lib/firebase/article-submissions";
+} from "../lib/firebase/categories";
+import { createArticleSubmission } from "../lib/firebase/article-submissions";
 
 const EMPTY_FORM = {
   name: "",
