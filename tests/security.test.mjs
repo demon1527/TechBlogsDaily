@@ -8,15 +8,18 @@ globalThis.window = new JSDOM("").window;
 const { sanitizeArticleHtml: clean } = await import("../app/lib/security/sanitize.ts");
 const { normalizeLinkUrl, isSafeImageUrl } = await import("../app/lib/security/urls.ts");
 
-test("removes script execution vectors", () => {
+test("removes script execution vectors and unsafe embedded resources", () => {
   const attacks = [
     "<script>alert(1)</script>",
     '<img src="x" onerror="alert(1)">',
     '<p onclick="alert(1)">x</p>',
     '<a href="javascript:alert(1)">x</a>',
     '<a href="JaVaScRiPt&#58;alert(1)">x</a>',
-    '<a href="java\tscript:alert(1)">x</a>',
+    '<a href="java\\tscript:alert(1)">x</a>',
     '<a href="data:text/html,<script>alert(1)</script>">x</a>',
+    '<a href="//evil.example/path">external protocol-relative link</a>',
+    '<img src="//evil.example/tracker.png">',
+    '<img src="data:image/svg+xml,<svg onload=alert(1)>">',
     '<iframe src="https://evil.example"></iframe>',
     '<object data="x"></object><embed src="x">',
     "<svg><script>alert(1)</script></svg>",
@@ -27,18 +30,20 @@ test("removes script execution vectors", () => {
   ];
 
   for (const attack of attacks) {
+    const cleanHtml = clean(attack);
     assert.doesNotMatch(
-      clean(attack),
-      /<(script|iframe|object|embed|svg|form|input|style|meta)|\son\w+=|style=|href="[^"]*(script|data):/i,
+      cleanHtml,
+      /<(script|iframe|object|embed|svg|form|input|style|meta)|\\son\\w+=|style=|href="[^"]*(script|data):|(?:href|src)="(?:data:|\\/\\/)/i,
       attack,
     );
   }
 });
 
-test("keeps legitimate formatting", () => {
+test("keeps legitimate formatting and safe URLs", () => {
   const html =
     '<h2>Title</h2><p><b>bold</b> <i>italic</i> <u>under</u> ' +
-    '<a href="https://example.com/a?b=1">link</a> <a href="/blog">local</a></p>' +
+    '<a href="https://example.com/a?b=1">link</a> <a href="/blog">local</a> ' +
+    '<a href="mailto:editor@example.com">email</a></p>' +
     "<ul><li>one</li></ul><ol><li>two</li></ol><blockquote>quote</blockquote>" +
     "<pre><code>const a = 1;</code></pre>" +
     '<figure><img src="https://example.com/i.png" alt="i"><figcaption>cap</figcaption></figure>' +
@@ -70,7 +75,7 @@ test("rules and frontend list the same admin UIDs", () => {
     readFileSync(file, "utf8").match(pattern)[1].match(/[A-Za-z0-9]{28}/g).sort();
 
   assert.deepEqual(
-    uids("firestore.rules", /request\.auth\.uid in \[([\s\S]*?)\]/),
-    uids("app/lib/firebase/admin.ts", /ADMIN_UIDS = \[([\s\S]*?)\]/),
+    uids("firestore.rules", /request\\.auth\\.uid in \\[([\\s\\S]*?)\\]/),
+    uids("app/lib/firebase/admin.ts", /ADMIN_UIDS = \\[([\\s\\S]*?)\\]/),
   );
 });
