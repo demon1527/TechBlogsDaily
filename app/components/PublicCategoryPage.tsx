@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import BackButton from "./BackButton";
+import PageHero from "./PageHero";
 import PostCard from "./PostCard";
 
 import {
@@ -88,20 +88,20 @@ export default function PublicCategoryPage({
 
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">CATEGORY</span>
-        <h1>{categoryName}</h1>
-        <p>
-          {loading
+      <PageHero
+        eyebrow="CATEGORY"
+        title={categoryName}
+        description={
+          loading
             ? "Loading stories..."
             : error
               ? "Unable to load stories."
               : posts.length > 0
                 ? `${posts.length} ${posts.length === 1 ? "story" : "stories"} in this topic.`
-                : "No stories in this topic yet. Check back soon."}
-        </p>
-      </section>
+                : "No stories in this topic yet. Check back soon."
+        }
+        adName="category-hero"
+      />
 
       <section className="latest-section list-section">
         {loading ? (
