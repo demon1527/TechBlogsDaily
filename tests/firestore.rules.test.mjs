@@ -220,3 +220,45 @@ test("newsletter signups are validated, private, and admin-managed", async () =>
   }));
   await assertSucceeds(deleteDoc(doc(admin, "newsletterSubscribers", emailHash)));
 });
+
+test("author profiles are public-readable and admin-managed", async () => {
+  const authorRef = doc(admin, "authors", "author-1");
+  const author = {
+    name: "Alex Morgan",
+    slug: "alex-morgan",
+    bio: "Technology writer.",
+    avatarUrl: "https://images.example.com/alex.jpg",
+    websiteUrl: "https://example.com",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(setDoc(doc(user, "authors", "unauthorized"), author));
+  await assertSucceeds(setDoc(authorRef, author));
+  await assertSucceeds(getDoc(doc(anon, "authors", "author-1")));
+
+  await assertFails(updateDoc(doc(user, "authors", "author-1"), {
+    name: "Changed Name",
+    slug: "changed-name",
+    bio: "",
+    avatarUrl: "",
+    websiteUrl: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(doc(user, "authors", "author-1")));
+
+  await assertFails(setDoc(doc(admin, "authors", "bad-author"), {
+    ...author,
+    avatarUrl: "http://insecure.example.com/avatar.jpg",
+  }));
+
+  await assertSucceeds(updateDoc(authorRef, {
+    name: "Alex Morgan Updated",
+    slug: "alex-morgan-updated",
+    bio: "Updated technology writer.",
+    avatarUrl: "",
+    websiteUrl: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(authorRef));
+});
