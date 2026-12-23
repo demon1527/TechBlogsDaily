@@ -48,7 +48,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: \`\${Math.max(1, Math.ceil(words.length / 200))} min read\`,
+    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
@@ -150,7 +150,7 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
 
         <header className="post-header">
           <Link
-            href={\`/category/\${toSlug(post.category)}\`}
+            href={`/category/${toSlug(post.category)}`}
             className="article-category"
           >
             {post.category.toUpperCase()}
@@ -175,7 +175,7 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
             />
           </div>
         ) : (
-          <div className={\`post-art latest-art \${displayPost.style}\`}>
+          <div className={`post-art latest-art ${displayPost.style}`}>
             <span className="latest-art-symbol">
               {symbols[displayPost.style]}
             </span>
