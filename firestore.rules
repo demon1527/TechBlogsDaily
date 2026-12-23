@@ -91,6 +91,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    match /newsletterSubscribers/{subscriberId} {
+      // Subscriber email addresses are private to administrators.
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'email', 'emailHash', 'status', 'consent', 'source', 'createdAt'
+        ])
+        && isText(request.resource.data.email, 5, 254)
+        && request.resource.data.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.emailHash, 64, 64)
+        && request.resource.data.emailHash.matches('[a-f0-9]{64}')
+        && request.resource.data.emailHash == subscriberId
+        && request.resource.data.status == 'active'
+        && request.resource.data.consent == true
+        && request.resource.data.source == 'website'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['active', 'unsubscribed']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
     match /adminActivity/{activityId} {
       allow read: if isAdmin();
 
