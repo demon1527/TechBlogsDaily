@@ -29,6 +29,6 @@ export function sanitizeArticleHtml(html: string): string {
     // Permit web/email links and ordinary relative URLs, but not protocol-
     // relative URLs (//host), data:, javascript:, or unknown URI schemes.
     ALLOWED_URI_REGEXP:
-      /^(?:(?:https?:\\/\\/|mailto:)[^\\s]+|\\/(?!\\/)[^\\s]*|#[^\\s]*|[a-z0-9._~-]+(?:\\/[^\\s]*)?(?:\\?[^\\s]*)?(?:#[^\\s]*)?)$/i,
+      /^(?:(?:https?:\/\/|mailto:)[^\s]+|\/(?!\/)[^\s]*|#[^\s]*|[a-z0-9._~-]+(?:\/[^\s]*)?(?:\?[^\s]*)?(?:#[^\s]*)?)$/i,
   });
 }
