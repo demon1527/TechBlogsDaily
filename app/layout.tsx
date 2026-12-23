@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_URL } from "./lib/site";
 
 // Set NEXT_PUBLIC_ADSENSE_CLIENT (e.g. ca-pub-1234567890123456) once AdSense
 // gives the client a publisher ID. Nothing loads until then.
 const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://techblogsdaily.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "TechBlogsDaily | Technology, Science & Innovation",
     template: "%s | TechBlogsDaily",
@@ -34,6 +35,8 @@ export const metadata: Metadata = {
     description:
       "Discover the ideas, discoveries and innovations shaping tomorrow.",
     siteName: "TechBlogsDaily",
+    url: SITE_URL,
+    images: ["/branding/tbd-icon-transparent.png"],
     type: "website",
   },
   robots: {

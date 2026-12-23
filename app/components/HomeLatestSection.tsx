@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  getPublishedArticles,
+  getLatestPublishedArticles,
   type Article,
 } from "../lib/firebase/articles";
 import type { Post } from "../lib/posts";
@@ -50,29 +50,25 @@ export default function HomeLatestSection() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadArticles() {
       try {
-        const data = await getPublishedArticles();
-
-        const latest = data
-          .sort(
-            (a, b) =>
-              (b.publishedAt?.getTime() ?? b.createdAt?.getTime() ?? 0) -
-              (a.publishedAt?.getTime() ?? a.createdAt?.getTime() ?? 0),
-          )
-          .slice(0, 6)
-          .map(toPost);
-
-        setArticles(latest);
+        const data = await getLatestPublishedArticles(6);
+        if (active) setArticles(data.map(toPost));
       } catch (err) {
         console.error("Failed to load homepage articles:", err);
-        setError(true);
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadArticles();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

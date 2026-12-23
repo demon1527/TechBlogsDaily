@@ -107,3 +107,296 @@ test("invalid data is rejected even from administrators", async () => {
   await assertFails(updateDoc(doc(admin, "articles/live"), { createdAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(admin, "articles/live"), { imageUrl: "http://example.com/b.png" }));
 });
+
+test("admin activity is private, validated, and append-only", async () => {
+  for (const db of [anon, user]) {
+    await assertFails(getDocs(collection(db, "adminActivity")));
+    await assertFails(addDoc(collection(db, "adminActivity"), {
+      text: "Published an article",
+      createdAt: serverTimestamp(),
+    }));
+  }
+
+  const created = await addDoc(collection(admin, "adminActivity"), {
+    text: "Published an article",
+    createdAt: serverTimestamp(),
+  });
+
+  await assertSucceeds(getDoc(doc(admin, "adminActivity", created.id)));
+  await assertFails(updateDoc(doc(admin, "adminActivity", created.id), {
+    text: "Changed history",
+  }));
+  await assertFails(deleteDoc(doc(admin, "adminActivity", created.id)));
+  await assertFails(addDoc(collection(admin, "adminActivity"), {
+    text: "x".repeat(241),
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(admin, "adminActivity"), {
+    text: "Invalid client timestamp",
+    createdAt: new Date(),
+  }));
+});
+
+test("newsletter signups are validated, private, and admin-managed", async () => {
+  const emailHash = "a".repeat(64);
+  const subscriberRef = doc(anon, "newsletterSubscribers", emailHash);
+  const subscriber = {
+    email: "reader@example.com",
+    emailHash,
+    status: "active",
+    consent: true,
+    source: "website",
+    createdAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(subscriberRef, subscriber));
+  await assertFails(getDoc(subscriberRef));
+  await assertFails(updateDoc(subscriberRef, {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(subscriberRef));
+
+  // Repeated signups cannot overwrite the existing record.
+  await assertFails(setDoc(subscriberRef, subscriber));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "b".repeat(64)), {
+    ...subscriber,
+    email: "not-an-email",
+    emailHash: "b".repeat(64),
+  }));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "c".repeat(64)), {
+    ...subscriber,
+    emailHash: "a".repeat(64),
+  }));
+
+  await assertSucceeds(getDoc(doc(admin, "newsletterSubscribers", emailHash)));
+  await assertSucceeds(updateDoc(doc(admin, "newsletterSubscribers", emailHash), {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(doc(admin, "newsletterSubscribers", emailHash)));
+});
+
+test("newsletter signups are validated, private, and admin-managed", async () => {
+  const emailHash = "a".repeat(64);
+  const subscriberRef = doc(anon, "newsletterSubscribers", emailHash);
+  const subscriber = {
+    email: "reader@example.com",
+    emailHash,
+    status: "active",
+    consent: true,
+    source: "website",
+    createdAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(subscriberRef, subscriber));
+  await assertFails(getDoc(subscriberRef));
+  await assertFails(updateDoc(subscriberRef, {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(subscriberRef));
+
+  // Repeated signups cannot overwrite the existing record.
+  await assertFails(setDoc(subscriberRef, subscriber));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "b".repeat(64)), {
+    ...subscriber,
+    email: "not-an-email",
+    emailHash: "b".repeat(64),
+  }));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "c".repeat(64)), {
+    ...subscriber,
+    emailHash: "a".repeat(64),
+  }));
+
+  await assertSucceeds(getDoc(doc(admin, "newsletterSubscribers", emailHash)));
+  await assertSucceeds(updateDoc(doc(admin, "newsletterSubscribers", emailHash), {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(doc(admin, "newsletterSubscribers", emailHash)));
+});
+
+test("author profiles are public-readable and admin-managed", async () => {
+  const authorRef = doc(admin, "authors", "author-1");
+  const author = {
+    name: "Alex Morgan",
+    slug: "alex-morgan",
+    bio: "Technology writer.",
+    avatarUrl: "https://images.example.com/alex.jpg",
+    websiteUrl: "https://example.com",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(setDoc(doc(user, "authors", "unauthorized"), author));
+  await assertSucceeds(setDoc(authorRef, author));
+  await assertSucceeds(getDoc(doc(anon, "authors", "author-1")));
+
+  await assertFails(updateDoc(doc(user, "authors", "author-1"), {
+    name: "Changed Name",
+    slug: "changed-name",
+    bio: "",
+    avatarUrl: "",
+    websiteUrl: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(doc(user, "authors", "author-1")));
+
+  await assertFails(setDoc(doc(admin, "authors", "bad-author"), {
+    ...author,
+    avatarUrl: "http://insecure.example.com/avatar.jpg",
+  }));
+
+  await assertSucceeds(updateDoc(authorRef, {
+    name: "Alex Morgan Updated",
+    slug: "alex-morgan-updated",
+    bio: "Updated technology writer.",
+    avatarUrl: "",
+    websiteUrl: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(authorRef));
+});
+
+test("media library is administrator-only and validates HTTPS assets", async () => {
+  const mediaRef = doc(admin, "media", "image-1");
+  const media = {
+    title: "Featured image",
+    url: "https://images.example.com/feature.jpg",
+    altText: "A technology circuit board",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(getDocs(collection(anon, "media")));
+  await assertFails(setDoc(doc(user, "media", "unauthorized"), media));
+  await assertSucceeds(setDoc(mediaRef, media));
+  await assertSucceeds(getDoc(mediaRef));
+  await assertFails(getDoc(doc(anon, "media", "image-1")));
+
+  await assertFails(setDoc(doc(admin, "media", "insecure"), {
+    ...media,
+    url: "http://images.example.com/feature.jpg",
+  }));
+
+  await assertSucceeds(deleteDoc(mediaRef));
+});
+
+test("ad placement configuration is public-readable and admin-managed", async () => {
+  const placementRef = doc(admin, "adPlacements", "blog-top");
+  const placement = {
+    label: "Blog listing top",
+    enabled: true,
+    clientId: "ca-pub-1234567890123456",
+    slotId: "1234567890",
+    format: "auto",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(setDoc(doc(user, "adPlacements", "blog-top"), placement));
+  await assertSucceeds(setDoc(placementRef, placement));
+  await assertSucceeds(getDoc(doc(anon, "adPlacements", "blog-top")));
+  await assertFails(updateDoc(doc(user, "adPlacements", "blog-top"), {
+    enabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertFails(setDoc(doc(admin, "adPlacements", "invalid"), {
+    ...placement,
+    clientId: "not-a-publisher-id",
+  }));
+
+  await assertSucceeds(updateDoc(placementRef, {
+    enabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(placementRef));
+});
+
+test("public site settings are readable by visitors and editable only by admins", async () => {
+  const settings = {
+    contactEmail: "editor@example.com",
+    footerTagline: "Technology, science and innovation.",
+    newsletterEnabled: true,
+    adsEnabled: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const adminRef = doc(admin, "siteSettings", "public");
+  const publicRef = doc(anon, "siteSettings", "public");
+
+  await assertSucceeds(getDoc(publicRef));
+  await assertFails(setDoc(doc(user, "siteSettings", "public"), settings));
+  await assertSucceeds(setDoc(adminRef, settings));
+  await assertSucceeds(getDoc(publicRef));
+  await assertFails(updateDoc(doc(user, "siteSettings", "public"), {
+    adsEnabled: true,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(setDoc(doc(admin, "siteSettings", "private"), settings));
+  await assertFails(updateDoc(adminRef, {
+    contactEmail: "not-an-email",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(adminRef, {
+    newsletterEnabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(adminRef));
+});
+
+test("public article submissions are private and require valid review consent", async () => {
+  const submission = {
+    name: "Jamie Writer",
+    email: "jamie@example.com",
+    title: "A new technology story",
+    category: "Technology",
+    content: "A".repeat(500),
+    status: "pending_review",
+    originalityConfirmed: true,
+    consent: true,
+    source: "website",
+    submittedAt: serverTimestamp(),
+  };
+
+  const created = await addDoc(collection(anon, "articleSubmissions"), submission);
+  const anonymousRef = doc(anon, "articleSubmissions", created.id);
+  const adminRef = doc(admin, "articleSubmissions", created.id);
+
+  await assertFails(getDoc(anonymousRef));
+  await assertFails(updateDoc(anonymousRef, {
+    status: "approved",
+    adminNotes: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(anonymousRef));
+  await assertSucceeds(getDoc(adminRef));
+
+  await assertSucceeds(updateDoc(adminRef, {
+    status: "approved",
+    adminNotes: "Editorial review passed.",
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertFails(addDoc(collection(anon, "articleSubmissions"), {
+    ...submission,
+    originalityConfirmed: false,
+  }));
+  await assertFails(addDoc(collection(anon, "articleSubmissions"), {
+    ...submission,
+    content: "Too short",
+  }));
+  await assertFails(updateDoc(adminRef, {
+    status: "published_without_payment",
+    adminNotes: "",
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertSucceeds(deleteDoc(adminRef));
+});

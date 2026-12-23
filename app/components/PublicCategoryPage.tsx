@@ -3,18 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import BackButton from "./BackButton";
+import PageHero from "./PageHero";
 import PostCard from "./PostCard";
 
 import {
-  getPublishedArticles,
+  getPublishedArticlesByCategoryPage,
   type Article,
+  type ArticleCursor,
+  type PublishedArticlePage,
 } from "../lib/firebase/articles";
+import type { Category } from "../lib/firebase/categories";
+import type { Post } from "../lib/posts";
 
-import {
-  categories,
-  type Post,
-} from "../lib/posts";
+const PAGE_SIZE = 9;
 
 function getArticleStyle(category: string): Post["style"] {
   const value = category.toLowerCase();
@@ -54,56 +55,94 @@ function toPost(article: Article): Post {
 export default function PublicCategoryPage({
   categoryName,
   categorySlug,
+  availableCategories,
 }: {
   categoryName: string;
   categorySlug: string;
+  availableCategories: Category[];
 }) {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [pageData, setPageData] = useState<PublishedArticlePage | null>(null);
+  const [cursor, setCursor] = useState<{
+    after?: ArticleCursor;
+    before?: ArticleCursor;
+  }>({});
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    setCurrentPage(1);
+    setCursor({});
+  }, [categoryName]);
+
+  useEffect(() => {
+    let active = true;
+
     async function loadArticles() {
+      setLoading(true);
+      setError(false);
+
       try {
-        const articles = await getPublishedArticles();
+        const result = await getPublishedArticlesByCategoryPage({
+          category: categoryName,
+          pageSize: PAGE_SIZE,
+          after: cursor.after,
+          before: cursor.before,
+        });
 
-        const matchingArticles = articles
-          .filter(
-            (article) =>
-              article.category.trim().toLowerCase() ===
-              categoryName.trim().toLowerCase()
-          )
-          .map(toPost);
+        if (!active) return;
 
-        setPosts(matchingArticles);
+        setPageData(result);
+        setPosts(result.articles.map(toPost));
       } catch (err) {
         console.error("Failed to load category articles:", err);
-        setError(true);
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadArticles();
-  }, [categoryName]);
+
+    return () => {
+      active = false;
+    };
+  }, [
+    categoryName,
+    cursor.after?.publishedAt,
+    cursor.after?.id,
+    cursor.before?.publishedAt,
+    cursor.before?.id,
+  ]);
+
+  function goToPreviousPage() {
+    if (currentPage <= 1 || !pageData?.firstCursor) return;
+
+    if (currentPage === 2) {
+      setCursor({});
+    } else {
+      setCursor({ before: pageData.firstCursor });
+    }
+
+    setCurrentPage((page) => page - 1);
+  }
+
+  function goToNextPage() {
+    if (!pageData?.hasNext || !pageData.lastCursor) return;
+
+    setCursor({ after: pageData.lastCursor });
+    setCurrentPage((page) => page + 1);
+  }
 
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">CATEGORY</span>
-        <h1>{categoryName}</h1>
-
-        <p>
-          {loading
-            ? "Loading stories..."
-            : error
-              ? "Unable to load stories."
-              : posts.length > 0
-                ? `${posts.length} ${posts.length === 1 ? "story" : "stories"} in this topic.`
-                : "No stories in this topic yet. Check back soon."}
-        </p>
-      </section>
+      <PageHero
+        eyebrow="CATEGORY"
+        title={categoryName}
+        description="Browse the latest published stories in this topic."
+        adName="category-hero"
+      />
 
       <section className="latest-section list-section">
         {loading ? (
@@ -111,22 +150,45 @@ export default function PublicCategoryPage({
         ) : error ? (
           <p>Unable to load articles. Please try again later.</p>
         ) : posts.length > 0 ? (
-          <div className="latest-grid">
-            {posts.map((post, i) => (
-              <PostCard post={post} index={i} key={post.slug} />
-            ))}
-          </div>
+          <>
+            <div className="latest-grid">
+              {posts.map((post, index) => (
+                <PostCard post={post} index={index} key={post.slug} />
+              ))}
+            </div>
+
+            {(currentPage > 1 || pageData?.hasNext) && (
+              <nav className="pagination" aria-label="Category pages">
+                <button
+                  type="button"
+                  className="page-num"
+                  onClick={goToPreviousPage}
+                  disabled={currentPage <= 1}
+                >
+                  &#8592; Previous
+                </button>
+                <span className="page-current">Page {currentPage}</span>
+                <button
+                  type="button"
+                  className="page-num"
+                  onClick={goToNextPage}
+                  disabled={!pageData?.hasNext}
+                >
+                  Next &#8594;
+                </button>
+              </nav>
+            )}
+          </>
         ) : (
           <div className="empty-state">
-            <p>Nothing here yet. Browse the other topics instead.</p>
-
+            <p>No published stories in this topic yet. Browse other topics.</p>
             <div className="category-list">
-              {categories
+              {availableCategories
                 .filter((category) => category.slug !== categorySlug)
                 .map((category) => (
                   <Link
                     href={`/category/${category.slug}`}
-                    key={category.slug}
+                    key={category.id}
                   >
                     {category.name} <span>&#8594;</span>
                   </Link>

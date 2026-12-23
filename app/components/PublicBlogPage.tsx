@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from "react";
 
-import BackButton from "./BackButton";
+import PageHero from "./PageHero";
 import PostCard from "./PostCard";
-import AdSlot from "./AdSlot";
 import Pagination from "./Pagination";
 
 import {
-  getPublishedArticles,
+  getPublishedArticlesPage,
   type Article,
+  type ArticleCursor,
+  type PublishedArticlePage,
 } from "../lib/firebase/articles";
 
 import type { Post } from "../lib/posts";
@@ -43,7 +44,7 @@ function toPost(article: Article): Post {
     category: article.category,
     title: article.title,
     description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
+    readTime: Math.max(1, Math.ceil(words.length / 200)) + " min read",
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
@@ -51,48 +52,89 @@ function toPost(article: Article): Post {
   };
 }
 
+function cursorHref(
+  direction: "after" | "before",
+  cursor: ArticleCursor,
+  page: number,
+) {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set(direction + "Time", String(cursor.publishedAt));
+  params.set(direction + "Id", cursor.id);
+  return "/blog?" + params.toString();
+}
+
 export default function PublicBlogPage({
   initialPage,
+  afterCursor,
+  beforeCursor,
 }: {
   initialPage: number;
+  afterCursor?: ArticleCursor;
+  beforeCursor?: ArticleCursor;
 }) {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [pageData, setPageData] = useState<PublishedArticlePage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadArticles() {
+      setLoading(true);
+      setError(false);
+
       try {
-        const articles = await getPublishedArticles();
-        setPosts(articles.map(toPost));
+        const result = await getPublishedArticlesPage({
+          pageSize: PAGE_SIZE,
+          after: afterCursor,
+          before: beforeCursor,
+        });
+
+        if (active) setPageData(result);
       } catch (err) {
         console.error("Failed to load blog articles:", err);
-        setError(true);
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadArticles();
-  }, []);
 
-  const pages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-  const current = Math.min(Math.max(initialPage, 1), pages);
-  const start = (current - 1) * PAGE_SIZE;
-  const visible = posts.slice(start, start + PAGE_SIZE);
+    return () => {
+      active = false;
+    };
+  }, [
+    afterCursor?.publishedAt,
+    afterCursor?.id,
+    beforeCursor?.publishedAt,
+    beforeCursor?.id,
+  ]);
+
+  const current = Math.max(1, initialPage);
+  const posts = pageData?.articles.map(toPost) ?? [];
+  const previousHref =
+    current > 1
+      ? current === 2
+        ? "/blog"
+        : pageData?.firstCursor
+          ? cursorHref("before", pageData.firstCursor, current - 1)
+          : undefined
+      : undefined;
+  const nextHref =
+    pageData?.hasNext && pageData.lastCursor
+      ? cursorHref("after", pageData.lastCursor, current + 1)
+      : undefined;
 
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">ALL STORIES</span>
-        <h1>Blogs</h1>
-        <p>Every story we have published, newest first.</p>
-      </section>
-
-      <div className="ad-wrap">
-        <AdSlot name="blog-top" height={120} />
-      </div>
+      <PageHero
+        eyebrow="ALL STORIES"
+        title="Blogs"
+        description="Every story we have published, newest first."
+        adName="blog-top"
+      />
 
       <section className="latest-section list-section">
         {loading ? (
@@ -104,10 +146,10 @@ export default function PublicBlogPage({
         ) : (
           <>
             <div className="blog-grid">
-              {visible.map((post, i) => (
+              {posts.map((post, index) => (
                 <PostCard
                   post={post}
-                  index={start + i}
+                  index={(current - 1) * PAGE_SIZE + index}
                   variant="tall"
                   key={post.slug}
                 />
@@ -116,8 +158,8 @@ export default function PublicBlogPage({
 
             <Pagination
               current={current}
-              pages={pages}
-              basePath="/blog"
+              previousHref={previousHref}
+              nextHref={nextHref}
             />
           </>
         )}

@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  getArticles,
+  getArticleById,
   updateArticle,
   type Article,
   type ArticleInput,
   type ArticleStatus,
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import { subscribeToAuthors, type Author } from "../../../lib/firebase/authors";
+import { subscribeToMediaItems, type MediaItem } from "../../../lib/firebase/media";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
@@ -61,14 +63,30 @@ export default function EditArticlePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
   const [author, setAuthor] = useState("Admin");
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [status, setStatus] = useState<ArticleStatus>("draft");
   const [scheduledAt, setScheduledAt] = useState("");
 
   useEffect(() => {
+    const unsubscribeAuthors = subscribeToAuthors(
+      setAuthors,
+      (error) => console.error("Author suggestions failed to load:", error),
+    );
+    const unsubscribeMedia = subscribeToMediaItems(
+      setMediaItems,
+      (error) => console.error("Media suggestions failed to load:", error),
+    );
+    return () => {
+      unsubscribeAuthors();
+      unsubscribeMedia();
+    };
+  }, []);
+
+  useEffect(() => {
     async function loadArticle() {
       try {
-        const articles = await getArticles();
-        const found = articles.find((item) => item.id === id);
+        const found = await getArticleById(id);
 
         if (!found) {
           setArticle(null);
@@ -439,7 +457,13 @@ export default function EditArticlePage() {
                 style={inputStyle}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                list="article-author-suggestions"
               />
+              <datalist id="article-author-suggestions">
+                {authors.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "18px" }}>
@@ -449,7 +473,13 @@ export default function EditArticlePage() {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://..."
+                list="article-media-suggestions"
               />
+              <datalist id="article-media-suggestions">
+                {mediaItems.map((item) => (
+                  <option key={item.id} value={item.url} label={item.title} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "20px" }}>
@@ -460,6 +490,9 @@ export default function EditArticlePage() {
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
+              <p style={{ fontSize: "12px", color: "#777", lineHeight: 1.5, marginTop: "7px" }}>
+                Entered in your local timezone. Automatic publishing runs every five minutes (UTC).
+              </p>
             </div>
 
             {error && (

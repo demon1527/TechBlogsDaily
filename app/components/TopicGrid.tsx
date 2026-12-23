@@ -7,8 +7,7 @@ import {
   subscribeToCategories,
   type Category,
 } from "../lib/firebase/categories";
-
-import { getPublishedArticles } from "../lib/firebase/articles";
+import { getPublishedArticleCountsByCategory } from "../lib/firebase/articles";
 
 export default function TopicGrid() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -26,6 +25,14 @@ export default function TopicGrid() {
         setCategories(data);
         setLoading(false);
         setError(null);
+
+        getPublishedArticleCountsByCategory(data.map((item) => item.name))
+          .then((counts) => {
+            if (active) setArticleCounts(counts);
+          })
+          .catch((err) => {
+            console.error("Article category counts failed:", err);
+          });
       },
       (err) => {
         if (!active) return;
@@ -34,23 +41,6 @@ export default function TopicGrid() {
         setLoading(false);
       },
     );
-
-    getPublishedArticles()
-      .then((articles) => {
-        if (!active) return;
-
-        const counts: Record<string, number> = {};
-
-        articles.forEach((article) => {
-          const category = article.category.trim().toLowerCase();
-          counts[category] = (counts[category] ?? 0) + 1;
-        });
-
-        setArticleCounts(counts);
-      })
-      .catch((err) => {
-        console.error("Article category counts failed:", err);
-      });
 
     return () => {
       active = false;

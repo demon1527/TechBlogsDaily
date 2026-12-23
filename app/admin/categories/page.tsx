@@ -7,7 +7,7 @@ import {
   addCategory,
   updateCategory,
   deleteCategory,
-  migrateDefaultCategories,
+  categorySlugFromName,
   type Category,
 } from "../../lib/firebase/categories";
 
@@ -22,9 +22,6 @@ export default function AdminSection() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    migrateDefaultCategories().catch((err) => {
-  console.error("Category migration failed:", err);
-});
     const unsubscribe = subscribeToCategories(
       (data) => {
         setCategories(data);
@@ -51,20 +48,22 @@ export default function AdminSection() {
     e.preventDefault();
 
     const cleanName = name.trim();
+    const candidateSlug = categorySlugFromName(cleanName);
 
-    if (!cleanName) {
-      setError("Please enter a category name.");
+    if (!cleanName || !candidateSlug) {
+      setError("Please enter a valid topic name.");
       return;
     }
 
     const duplicate = categories.some(
       (category) =>
-        category.name.toLowerCase() === cleanName.toLowerCase() &&
+        (category.name.toLowerCase() === cleanName.toLowerCase() ||
+          category.slug === candidateSlug) &&
         category.id !== editingId,
     );
 
     if (duplicate) {
-      setError("This category already exists.");
+      setError("A topic with this name or URL already exists.");
       return;
     }
 
@@ -103,7 +102,7 @@ export default function AdminSection() {
 
   async function handleDelete(category: Category) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"?`,
+      "Are you sure you want to delete \"" + category.name + "\"?",
     );
 
     if (!confirmed) return;
@@ -166,7 +165,7 @@ export default function AdminSection() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter category name..."
-            maxLength={50}
+            maxLength={100}
             disabled={saving}
             style={{
               flex: "1",
@@ -220,6 +219,7 @@ export default function AdminSection() {
 
         {error && (
           <div
+            role="alert"
             style={{
               padding: "13px",
               marginBottom: "16px",
@@ -235,6 +235,7 @@ export default function AdminSection() {
 
         {success && (
           <div
+            role="status"
             style={{
               padding: "13px",
               marginBottom: "16px",
@@ -284,17 +285,9 @@ export default function AdminSection() {
         ) : error && categories.length === 0 ? (
           <p>Unable to load categories.</p>
         ) : categories.length === 0 ? (
-          <p>
-            No categories yet. Add your first category above.
-          </p>
+          <p>No categories yet. Add your first category above.</p>
         ) : (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {categories.map((category) => (
               <div
                 key={category.id}
@@ -311,31 +304,15 @@ export default function AdminSection() {
                 }}
               >
                 <div>
-                  <h3
-                    style={{
-                      margin: "0 0 5px",
-                      fontSize: "15px",
-                    }}
-                  >
+                  <h3 style={{ margin: "0 0 5px", fontSize: "15px" }}>
                     {category.name}
                   </h3>
-
-                  <span
-                    style={{
-                      fontSize: "12px",
-                      opacity: 0.5,
-                    }}
-                  >
+                  <span style={{ fontSize: "12px", opacity: 0.5 }}>
                     /category/{category.slug}
                   </span>
                 </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "9px",
-                  }}
-                >
+                <div style={{ display: "flex", gap: "9px" }}>
                   <button
                     type="button"
                     onClick={() => startEditing(category)}
@@ -367,9 +344,7 @@ export default function AdminSection() {
                       opacity: deletingId === category.id ? 0.5 : 1,
                     }}
                   >
-                    {deletingId === category.id
-                      ? "Deleting..."
-                      : "Delete"}
+                    {deletingId === category.id ? "Deleting..." : "Delete"}
                   </button>
                 </div>
               </div>

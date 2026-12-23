@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import {
-  getPublishedArticles,
+  getPublishedArticleBySlug,
+  getRelatedPublishedArticles,
   type Article,
 } from "../lib/firebase/articles";
 
@@ -19,6 +20,7 @@ import { sanitizeArticleHtml } from "../lib/security/sanitize";
 import BackButton from "./BackButton";
 import PostCard from "./PostCard";
 import AdSlot from "./AdSlot";
+import { SITE_URL } from "../lib/site";
 
 function getArticleStyle(category: string): Post["style"] {
   const value = category.toLowerCase();
@@ -62,34 +64,49 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadArticle() {
       try {
-        const articles = await getPublishedArticles();
+        const found = await getPublishedArticleBySlug(slug);
 
-        const found = articles.find((article) => article.slug === slug);
+        if (!active) return;
 
         if (!found) {
           setPost(null);
+          setRelated([]);
           return;
         }
 
         setPost(found);
 
-        setRelated(
-          articles
-            .filter((article) => article.slug !== slug)
-            .slice(0, 3)
-            .map(toPost)
-        );
+        try {
+          const relatedArticles = await getRelatedPublishedArticles(
+            found.category,
+            found.id,
+            3,
+          );
+
+          if (active) setRelated(relatedArticles.map(toPost));
+        } catch (relatedError) {
+          console.error("Failed to load related articles:", relatedError);
+          if (active) setRelated([]);
+        }
       } catch (err) {
         console.error("Failed to load article:", err);
-        setError(true);
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
+    setLoading(true);
+    setError(false);
     loadArticle();
+
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   if (loading) {
@@ -124,31 +141,67 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
   }
 
   const displayPost = toPost(post);
+  const articleStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.description,
+    image: post.imageUrl ? [post.imageUrl] : undefined,
+    datePublished: post.publishedAt?.toISOString(),
+    dateModified: (post.updatedAt ?? post.publishedAt)?.toISOString(),
+    author: {
+      "@type": "Person",
+      name: post.author || "TechBlogsDaily Editorial",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "TechBlogsDaily",
+      logo: {
+        "@type": "ImageObject",
+        url: SITE_URL + "/branding/favicon-64.png",
+      },
+    },
+    articleSection: post.category,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": SITE_URL + "/blog/" + encodeURIComponent(post.slug),
+    },
+  };
+  const articleJsonLd = JSON.stringify(articleStructuredData).replace(/</g, "\\u003c");
 
   return (
     <main>
       <article className="post">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+        />
         <div className="post-top">
           <BackButton />
         </div>
 
-        <header className="post-header">
-          <Link
-            href={`/category/${toSlug(post.category)}`}
-            className="article-category"
-          >
-            {post.category.toUpperCase()}
-          </Link>
+        <header className="post-header post-header-with-ad">
+          <div className="post-header-content">
+            <Link
+              href={`/category/${toSlug(post.category)}`}
+              className="article-category"
+            >
+              {post.category.toUpperCase()}
+            </Link>
 
-          <h1>{post.title}</h1>
+            <h1>{post.title}</h1>
+            <p className="post-description">{post.description}</p>
 
-          <p className="post-description">{post.description}</p>
-
-          <div className="post-meta">
-            <span>{post.author || "TechBlogsDaily Editorial"}</span>
-            <span>{formatDate(displayPost.date)}</span>
-            <span>{displayPost.readTime}</span>
+            <div className="post-meta">
+              <span>{post.author || "TechBlogsDaily Editorial"}</span>
+              <span>{formatDate(displayPost.date)}</span>
+              <span>{displayPost.readTime}</span>
+            </div>
           </div>
+
+          <aside className="post-header-ad">
+            <AdSlot name="post-top" height={250} />
+          </aside>
         </header>
 
         {post.imageUrl ? (
@@ -189,8 +242,8 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
           </div>
 
           <div className="latest-grid">
-            {related.map((p, i) => (
-              <PostCard post={p} index={i} key={p.slug} />
+            {related.map((item, index) => (
+              <PostCard post={item} index={index} key={item.slug} />
             ))}
           </div>
         </section>

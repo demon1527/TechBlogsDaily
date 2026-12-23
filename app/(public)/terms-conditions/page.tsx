@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BackButton from "../../components/BackButton";
-import { CONTACT_EMAIL } from "../../lib/site";
+import PageHero from "../../components/PageHero";
+import ContactEmail from "../../components/ContactEmail";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 export default function Terms() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">LEGAL</span>
-        <h1>Terms &amp; Conditions</h1>
-        <p>Last updated: December 23, 2026</p>
-      </section>
+      <PageHero
+        eyebrow="LEGAL"
+        title="Terms & Conditions"
+        description="Last updated: December 24, 2026"
+        adName="terms-hero"
+      />
 
       <div className="prose page-prose">
         <p>
@@ -39,6 +39,23 @@ export default function Terms() {
           may not republish full articles without our written permission.
         </p>
 
+        <h2>Article submissions and paid publishing</h2>
+        <p>
+          When you submit an article, you confirm that the work is original or
+          that you have permission to submit it and that it does not knowingly
+          infringe another person's rights. Sending an application does not
+          guarantee acceptance or publication. Our editorial team may review,
+          decline or request changes to a submission.
+        </p>
+        <p>
+          If we are interested in publishing your article, the publishing fee,
+          scope, timing and any required content-use permission will be agreed
+          with you separately in writing before payment or publication. The
+          submission form does not process payments, and an article is not
+          published automatically after it is submitted or approved. You may
+          contact us to withdraw an application that has not yet been published.
+        </p>
+
         <h2>Accuracy of information</h2>
         <p>
           We work hard to be accurate, but technology and science news changes
@@ -48,7 +65,7 @@ export default function Terms() {
 
         <h2>Third-party links and advertising</h2>
         <p>
-          Our site may link to other websites and shows advertising, including
+          Our site may link to other websites and may display advertising, including
           ads served by Google AdSense. We do not control third-party websites or
           advertisers and are not responsible for their content or practices. See
           our <Link className="inline-link" href="/privacy-policy">Privacy Policy</Link>{" "}
@@ -79,9 +96,7 @@ export default function Terms() {
         <h2>Contact</h2>
         <p>
           Questions about these terms? Email{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           .
         </p>
       </div>

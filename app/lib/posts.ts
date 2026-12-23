@@ -1,5 +1,4 @@
-// TEMPORARY sample data. Once Firebase is connected, posts and categories
-// will be read from Firestore instead of this file.
+import { toSlug } from "./slug";
 
 export type Post = {
   slug: string;
@@ -7,31 +6,16 @@ export type Post = {
   title: string;
   description: string;
   readTime: string;
-  date: string; // ISO date
+  date: string;
   style: "ai" | "space" | "engineering";
   featured?: boolean;
   imageUrl?: string;
   body: string[];
 };
 
-export const categories = [
-  "Artificial Intelligence",
-  "Technology",
-  "Science",
-  "Engineering",
-  "Space",
-  "Innovation",
-  "Gadgets",
-].map((name) => ({ name, slug: toSlug(name) }));
+export { toSlug };
 
-export function toSlug(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
+// Legacy seed content used only by the explicit migration screen.
 export const posts: Post[] = [
   {
     slug: "artificial-intelligence-redefining-our-future",
@@ -127,12 +111,6 @@ export const posts: Post[] = [
     ],
   },
 ];
-
-export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
-export const getCategory = (slug: string) =>
-  categories.find((c) => c.slug === slug);
-export const getPostsByCategory = (name: string) =>
-  posts.filter((p) => p.category === name);
 
 export function formatDate(iso: string) {
   return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
