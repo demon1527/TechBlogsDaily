@@ -8,7 +8,7 @@ import { categories, getPostsByCategory } from "../lib/posts";
 
 const links = [
   { href: "/", label: "Home", match: ["/"] },
-  { href: "/blog", label: "Latest", match: ["/blog"] },
+  { href: "/blog", label: "Blogs", match: ["/blog"] },
   { href: "/categories", label: "Categories", match: ["/categories", "/category"] },
   { href: "/featured", label: "Featured", match: ["/featured"] },
 ];

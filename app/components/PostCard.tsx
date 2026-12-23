@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { symbols, type Post } from "../lib/posts";
 
-export default function PostCard({ post, index }: { post: Post; index: number }) {
+export default function PostCard({
+  post,
+  index,
+  variant = "default",
+}: {
+  post: Post;
+  index: number;
+  variant?: "default" | "tall";
+}) {
   return (
-    <article className="latest-card">
+    <article className={`latest-card${variant === "tall" ? " tall" : ""}`}>
       <Link href={`/blog/${post.slug}`} className="card-link">
         <div className={`latest-art ${post.style}`}>
           <span className="art-number">

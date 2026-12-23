@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import AdminAuthGuard from "../components/AdminAuthGuard";
 import { auth } from "../lib/firebase/auth";
+import { IconGlobe, IconLogOut } from "./icons";
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },
@@ -53,7 +54,12 @@ export default function AdminShell({
               <Link
                 href={item.href}
                 key={item.href}
-                className={pathname === item.href ? "active" : ""}
+                className={
+                  pathname === item.href ||
+                  (item.href !== "/admin" && pathname.startsWith(item.href + "/"))
+                    ? "active"
+                    : ""
+                }
               >
                 {item.label}
               </Link>
@@ -64,7 +70,7 @@ export default function AdminShell({
             <span>TECHBLOGSDAILY</span>
 
             <Link className="tp-admin-site-link" href="/">
-              <span aria-hidden="true">?</span> View website
+              <IconGlobe size={16} /> View website
             </Link>
 
             <button
@@ -72,7 +78,7 @@ export default function AdminShell({
               className="tp-admin-logout"
               onClick={handleLogout}
             >
-              ? Log out
+              <IconLogOut size={16} /> Log out
             </button>
           </div>
         </aside>

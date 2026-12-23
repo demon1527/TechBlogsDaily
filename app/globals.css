@@ -1922,3 +1922,146 @@ input:focus-visible {
   object-fit: contain;
   border-radius: 0;
 }
+
+/* ---------- Blogs page: 2-column tall cards ---------- */
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.latest-card.tall .latest-art {
+  min-height: 340px;
+}
+
+.latest-card.tall .latest-art-symbol {
+  font-size: 84px;
+}
+
+.latest-card.tall .latest-card-copy {
+  padding: 32px;
+}
+
+.latest-card.tall .latest-card-copy h3 {
+  margin: 14px 0 12px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.latest-card.tall .latest-card-copy p {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+@media (max-width: 800px) {
+  .blog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .latest-card.tall .latest-art {
+    min-height: 260px;
+  }
+
+  .latest-card.tall .latest-card-copy {
+    padding: 24px;
+  }
+
+  .latest-card.tall .latest-card-copy h3 {
+    font-size: 23px;
+  }
+}
+
+/* ---------- Pagination ---------- */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 56px;
+}
+
+.page-num,
+.page-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #0d0d0d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+a.page-num:hover,
+a.page-step:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+.page-num.current {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+.page-step.disabled {
+  opacity: 0.35;
+}
+
+/* ---------- About page topic chips ---------- */
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.topic-chips a {
+  padding: 10px 18px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #0d0d0d;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.topic-chips a:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+
+/* ---------- Scroll reveal ---------- */
+
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-pending.in-view {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "../../lib/site";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How TechBlogsDaily collects, uses and protects information, including advertising cookies.",
 };
-
-// TODO: replace with the client's real email address.
-const CONTACT_EMAIL = "contact@techblogsdaily.com";
 
 export default function PrivacyPolicy() {
   return (

@@ -741,3 +741,516 @@
   background: #292929;
   border-color: #666666;
 }
+/* ---------- Dashboard ---------- */
+
+.tp-stat p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tp-stat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f4c542;
+}
+
+.tp-stat-dot.published {
+  background: #299b61;
+}
+
+.tp-stat-dot.draft {
+  background: #9a9a95;
+}
+
+.tp-stat-dot.scheduled {
+  background: #4c7bd9;
+}
+
+.tp-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.tp-dash-side {
+  display: grid;
+  gap: 18px;
+}
+
+.tp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tp-card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tp-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #806400;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tp-card-link:hover {
+  text-decoration: underline;
+}
+
+.tp-card-empty {
+  margin: 0;
+  color: #999;
+  font-size: 13px;
+}
+
+.tp-recent-list,
+.tp-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.tp-recent-row:hover {
+  background: #faf9f4;
+}
+
+.tp-recent-list li + li .tp-recent-row {
+  border-top: 1px solid #f0f0ed;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.tp-recent-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tp-recent-text strong {
+  overflow: hidden;
+  color: #242424;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-recent-text small {
+  color: #999;
+  font-size: 11px;
+}
+
+.tp-actions {
+  display: grid;
+  gap: 9px;
+}
+
+.tp-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #e7e7e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 13px;
+  font-weight: 650;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tp-action:hover {
+  background: #faf9f4;
+  border-color: #dcd9c9;
+}
+
+.tp-action.primary {
+  border-color: #f4c542;
+  background: #f4c542;
+  color: #171717;
+  font-weight: 750;
+}
+
+.tp-action.primary:hover {
+  background: #e9b92d;
+  border-color: #e9b92d;
+}
+
+.tp-activity li {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  color: #444;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tp-activity li + li {
+  border-top: 1px solid #f0f0ed;
+}
+
+.tp-activity small {
+  display: block;
+  margin-top: 2px;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.tp-activity-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #f4c542;
+}
+
+/* ---------- Status pills ---------- */
+
+.tp-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tp-status-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tp-status-pill.published {
+  background: #e7f5ed;
+  color: #1f7a4a;
+}
+
+.tp-status-pill.draft {
+  background: #efefec;
+  color: #6b6b66;
+}
+
+.tp-status-pill.scheduled {
+  background: #e8effd;
+  color: #3a63b8;
+}
+
+/* ---------- Articles list ---------- */
+
+.tp-post-thumbnail svg {
+  display: block;
+}
+
+.tp-art-head,
+.tp-art-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 120px 130px 112px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 22px;
+}
+
+.tp-art-head {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  background: #fafaf8;
+  color: #888;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.tp-art-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-art-row {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-top: 1px solid #f0f0ed;
+}
+
+.tp-art-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.tp-art-main:hover .tp-post-title strong {
+  text-decoration: underline;
+}
+
+.tp-art-meta {
+  display: contents;
+}
+
+.tp-art-date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #444;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tp-art-date small {
+  color: #aaa;
+  font-size: 10px;
+}
+
+.tp-art-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.tp-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tp-icon-btn:hover {
+  background: #f3f2ec;
+  color: #111;
+}
+
+.tp-icon-btn.danger:hover {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.tp-posts-search > svg {
+  flex-shrink: 0;
+}
+
+.tp-posts-filters button:focus-visible,
+.tp-icon-btn:focus-visible,
+.tp-btn:focus-visible,
+.tp-action:focus-visible,
+.tp-post-new-button:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 2px;
+}
+
+/* ---------- Buttons + dialog ---------- */
+
+.tp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 17px;
+  border: 1px solid #e0e0dc;
+  border-radius: 7px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tp-btn:hover {
+  background: #f6f5f0;
+}
+
+.tp-btn.danger {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
+
+.tp-btn.danger:hover {
+  background: #98201a;
+}
+
+.tp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.tp-modal {
+  width: min(420px, 100%);
+  padding: 26px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.tp-modal h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.tp-modal p {
+  margin: 0 0 22px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tp-coming {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 560px;
+}
+
+.tp-coming p {
+  margin: 0;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .tp-dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .tp-posts-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tp-posts-search {
+    width: auto;
+  }
+
+  .tp-art-head {
+    display: none;
+  }
+
+  .tp-art-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main main"
+      "meta actions";
+    gap: 12px 10px;
+    padding: 16px 18px;
+  }
+
+  .tp-art-main {
+    grid-area: main;
+  }
+
+  .tp-art-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .tp-art-date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .tp-art-actions {
+    grid-area: actions;
+  }
+
+  .tp-post-title small {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 650px) {
+  .tp-posts-heading {
+    flex-wrap: wrap;
+  }
+
+  .tp-posts-filters {
+    gap: 4px;
+  }
+
+  .tp-posts-filters button {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- Fixes ---------- */
+
+.tp-post-category {
+  justify-self: start;
+}
+
+.tp-admin-site-link,
+.tp-admin-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* A long scrolling nav inside a 1fr grid column made the whole page wider on phones. */
+@media (max-width: 650px) {
+  .tp-admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tp-admin-sidebar {
+    min-width: 0;
+  }
+}

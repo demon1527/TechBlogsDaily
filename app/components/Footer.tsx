@@ -14,7 +14,7 @@ export default function Footer() {
 
         <div className="footer-links">
           <span>EXPLORE</span>
-          <Link href="/blog">Latest Stories</Link>
+          <Link href="/blog">Blogs</Link>
           <Link href="/categories">Categories</Link>
           <Link href="/featured">Featured</Link>
         </div>
@@ -24,6 +24,7 @@ export default function Footer() {
           <Link href="/about">About Us</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/terms-conditions">Terms &amp; Conditions</Link>
         </div>
       </div>
 

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import BackButton from "../../components/BackButton";
 import Link from "next/link";
+import BackButton from "../../components/BackButton";
+import { categories } from "../../lib/posts";
+import { CONTACT_EMAIL } from "../../lib/site";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "TechBlogsDaily covers technology, science, engineering and innovation in plain language.",
+  description:
+    "TechBlogsDaily is a professional platform for tech and science news, written to be reliable, insightful and easy to read.",
 };
 
 export default function About() {
@@ -13,38 +16,53 @@ export default function About() {
       <section className="page-hero">
         <BackButton />
         <span className="section-label">ABOUT US</span>
-        <h1>Technology, explained clearly.</h1>
-        <p>TechBlogsDaily is an independent publication about the ideas shaping tomorrow.</p>
+        <h1>Welcome to TechBlogsDaily</h1>
+        <p>Tech and science news you can rely on.</p>
       </section>
 
       <div className="prose page-prose">
+        <p>
+          Hello! TechBlogsDaily is a professional platform where we provide
+          interesting and valuable content focused on <strong>tech and science news</strong>.
+          We are committed to delivering high-quality, reliable and insightful
+          information. Our goal is to turn our passion for tech and science news
+          into a thriving online resource.
+        </p>
+
+        <p>
+          We will continue to post valuable and knowledgeable content on our
+          website for all of you. Your love and support mean a lot to us.
+        </p>
+
+        <p>
+          We are dedicated to providing you with the very best insights and
+          knowledge related to tech and science news. We hope you find
+          everything on TechBlogsDaily helpful, as we love sharing it with you.
+        </p>
+
         <h2>What we cover</h2>
-        <p>
-          We write about artificial intelligence, space, engineering, science,
-          gadgets and the wider world of innovation. Every story aims to
-          explain what is happening and why it matters, without jargon.
-        </p>
-
-        <h2>How we work</h2>
-        <p>
-          Our stories are written by people, checked against reliable sources
-          and updated when new facts appear. If we get something wrong, we
-          correct it and say so.
-        </p>
-
-        <h2>Advertising</h2>
-        <p>
-          TechBlogsDaily is supported by advertising. Ads are clearly separated from
-          our stories and never change what we write.
-        </p>
+        <div className="topic-chips">
+          {categories.map((c) => (
+            <Link href={`/category/${c.slug}`} key={c.slug}>
+              {c.name}
+            </Link>
+          ))}
+        </div>
 
         <h2>Get in touch</h2>
         <p>
-          Questions, corrections or story ideas? Visit our{" "}
-          <Link href="/contact">contact page</Link>.
+          For any inquiries or further information, please feel free to contact
+          us by email at{" "}
+          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>
+          , or visit our <Link className="inline-link" href="/contact">contact page</Link>.
+        </p>
+
+        <p>
+          <strong>Thank you for visiting TechBlogsDaily!</strong>
         </p>
       </div>
     </main>
   );
 }
-
