@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "../../lib/site";
-import BackButton from "../../components/BackButton";
+import PageHero from "../../components/PageHero";
 import FeaturedSection from "../../components/FeaturedSection";
-import AdSlot from "../../components/AdSlot";
 
 export const metadata: Metadata = {
   title: "Featured",
@@ -20,18 +19,15 @@ export const metadata: Metadata = {
 export default function Featured() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">HANDPICKED FOR YOU</span>
-        <h1>Stories worth your time.</h1>
-        <p>The pieces our editors think you should read first.</p>
-      </section>
+      <PageHero
+        eyebrow="HANDPICKED FOR YOU"
+        title="Stories worth your time."
+        description="The pieces our editors think you should read first."
+        adName="featured-top"
+      />
 
       <FeaturedSection heading={false} />
 
-      <div className="ad-wrap">
-        <AdSlot name="featured-bottom" height={120} />
-      </div>
     </main>
   );
 }
