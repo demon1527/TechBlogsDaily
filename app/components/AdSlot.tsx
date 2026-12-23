@@ -5,6 +5,7 @@ import {
   subscribeToAdPlacement,
   type AdPlacement,
 } from "../lib/firebase/ads";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 declare global {
   interface Window {
@@ -19,12 +20,21 @@ export default function AdSlot({
   name: string;
   height?: number;
 }) {
+  const { adsEnabled } = useSiteSettings();
   const [placement, setPlacement] = useState<AdPlacement | null>(null);
   const [loading, setLoading] = useState(true);
   const [adError, setAdError] = useState(false);
   const pushedKey = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!adsEnabled) {
+      setPlacement(null);
+      setLoading(false);
+      setAdError(false);
+      pushedKey.current = null;
+      return;
+    }
+
     setLoading(true);
 
     const unsubscribe = subscribeToAdPlacement(
@@ -43,7 +53,7 @@ export default function AdSlot({
     );
 
     return unsubscribe;
-  }, [name]);
+  }, [name, adsEnabled]);
 
   useEffect(() => {
     if (
@@ -88,7 +98,7 @@ export default function AdSlot({
   }, [placement]);
 
   const configured =
-    placement?.enabled && placement.clientId && placement.slotId;
+    adsEnabled && placement?.enabled && placement.clientId && placement.slotId;
 
   return (
     <aside
@@ -110,7 +120,9 @@ export default function AdSlot({
         <>
           <span>Advertisement</span>
           <small>
-            {loading
+            {!adsEnabled
+              ? "Advertisements are disabled"
+              : loading
               ? "Loading placement..."
               : adError
                 ? "Advertisement is temporarily unavailable"
