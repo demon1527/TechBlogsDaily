@@ -21,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: \`Browse \${title.toLowerCase()} stories and articles on TechBlogsDaily.\`,
+    description: `Browse ${title.toLowerCase()} stories and articles on TechBlogsDaily.`,
   };
 }
 
