@@ -22,6 +22,7 @@ const SUGGESTED_PLACEMENTS = [
   { id: "privacy-hero", label: "Privacy page heading banner" },
   { id: "terms-hero", label: "Terms page heading banner" },
   { id: "submit-hero", label: "Blog submission page heading banner" },
+  { id: "post-top", label: "Article heading sidebar" },
   { id: "post-bottom", label: "Article bottom banner" },
 ];
 
