@@ -8,6 +8,8 @@ export const revalidate = 3600;
 const staticEntries: MetadataRoute.Sitemap = [
   { url: SITE_URL + "/", changeFrequency: "daily", priority: 1 },
   { url: SITE_URL + "/blog", changeFrequency: "daily", priority: 0.9 },
+  { url: SITE_URL + "/features", changeFrequency: "monthly", priority: 0.7 },
+  { url: SITE_URL + "/submit-article", changeFrequency: "monthly", priority: 0.4 },
   { url: SITE_URL + "/categories", changeFrequency: "weekly", priority: 0.8 },
   { url: SITE_URL + "/featured", changeFrequency: "weekly", priority: 0.8 },
   { url: SITE_URL + "/about", changeFrequency: "monthly", priority: 0.5 },
