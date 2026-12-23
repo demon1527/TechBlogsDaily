@@ -90,5 +90,17 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
     }
+
+    match /adminActivity/{activityId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['text', 'createdAt'])
+        && isText(request.resource.data.text, 1, 240)
+        && request.resource.data.createdAt == request.time;
+
+      // Activity entries are append-only audit records.
+      allow update, delete: if false;
+    }
   }
 }
