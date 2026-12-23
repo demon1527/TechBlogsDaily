@@ -100,6 +100,45 @@ service cloud.firestore {
 
 
 
+
+    match /siteSettings/{settingsId} {
+      allow read: if settingsId == 'public';
+
+      allow create: if isAdmin()
+        && settingsId == 'public'
+        && request.resource.data.keys().hasOnly([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.contactEmail, 5, 254)
+        && request.resource.data.contactEmail.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.footerTagline, 1, 160)
+        && request.resource.data.newsletterEnabled is bool
+        && request.resource.data.adsEnabled is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && settingsId == 'public'
+        && request.resource.data.keys().hasOnly([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.contactEmail, 5, 254)
+        && request.resource.data.contactEmail.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.footerTagline, 1, 160)
+        && request.resource.data.newsletterEnabled is bool
+        && request.resource.data.adsEnabled is bool
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
     match /adPlacements/{placementId} {
       // AdSense publisher and slot IDs are public configuration, not secrets.
       allow read: if true;
