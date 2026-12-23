@@ -7,6 +7,7 @@ import { JSDOM } from "jsdom";
 globalThis.window = new JSDOM("").window;
 const { sanitizeArticleHtml: clean } = await import("../app/lib/security/sanitize.ts");
 const { normalizeLinkUrl, isSafeImageUrl } = await import("../app/lib/security/urls.ts");
+const { toSlug } = await import("../app/lib/slug.ts");
 
 test("removes script execution vectors and unsafe embedded resources", () => {
   const attacks = [
@@ -68,6 +69,12 @@ test("accepts only HTTPS or local image URLs", () => {
   for (const bad of ["http://example.com/a.png", "//evil.example/a.png", "javascript:alert(1)"]) {
     assert.ok(!isSafeImageUrl(bad), bad);
   }
+});
+
+test("uses one consistent slug format for topics", () => {
+  assert.equal(toSlug("Artificial Intelligence"), "artificial-intelligence");
+  assert.equal(toSlug("R&D / AI"), "rand-and-ai");
+  assert.equal(toSlug("  Space & Science  "), "space-and-science");
 });
 
 test("rules and frontend list the same admin UIDs", () => {
