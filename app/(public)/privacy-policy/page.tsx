@@ -32,6 +32,16 @@ export default function PrivacyPolicy() {
           also receive the email address you provide.
         </p>
 
+        <h2>Newsletter subscriptions</h2>
+        <p>
+          If you subscribe, we store the email address you provide and the date
+          you joined so we can maintain the subscriber list and prevent duplicate
+          signups. Subscriber records are not publicly accessible. Newsletter
+          campaign delivery is not currently connected to an email provider.
+          You can request that we unsubscribe or delete your address by emailing
+          us at the contact address below.
+        </p>
+
         <h2>How we use information</h2>
         <p>
           We use this information to run and secure the site, understand which
