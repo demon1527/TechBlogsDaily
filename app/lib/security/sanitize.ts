@@ -26,8 +26,9 @@ export function sanitizeArticleHtml(html: string): string {
     ALLOWED_ATTR,
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
-    // http(s), mailto and relative URLs. DOMPurify also permits data: on <img>.
+    // Permit web/email links and ordinary relative URLs, but not protocol-
+    // relative URLs (//host), data:, javascript:, or unknown URI schemes.
     ALLOWED_URI_REGEXP:
-      /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i,
+      /^(?:(?:https?:\\/\\/|mailto:)[^\\s]+|\\/(?!\\/)[^\\s]*|#[^\\s]*|[a-z0-9._~-]+(?:\\/[^\\s]*)?(?:\\?[^\\s]*)?(?:#[^\\s]*)?)$/i,
   });
 }
