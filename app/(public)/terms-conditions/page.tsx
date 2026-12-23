@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BackButton from "../../components/BackButton";
-import { CONTACT_EMAIL } from "../../lib/site";
+import PageHero from "../../components/PageHero";
+import ContactEmail from "../../components/ContactEmail";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 export default function Terms() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">LEGAL</span>
-        <h1>Terms &amp; Conditions</h1>
-        <p>Last updated: December 23, 2026</p>
-      </section>
+      <PageHero
+        eyebrow="LEGAL"
+        title="Terms & Conditions"
+        description="Last updated: December 24, 2026"
+        adName="terms-hero"
+      />
 
       <div className="prose page-prose">
         <p>
@@ -79,9 +79,7 @@ export default function Terms() {
         <h2>Contact</h2>
         <p>
           Questions about these terms? Email{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           .
         </p>
       </div>
