@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   type ArticleInput,
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import { subscribeToAuthors, type Author } from "../../../lib/firebase/authors";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
@@ -42,11 +43,19 @@ export default function NewArticlePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
   const [author, setAuthor] = useState("Admin");
+  const [authors, setAuthors] = useState<Author[]>([]);
   const [scheduledAt, setScheduledAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
 const [previewContent, setPreviewContent] = useState("");
+
+  useEffect(() => {
+    return subscribeToAuthors(
+      setAuthors,
+      (error) => console.error("Author suggestions failed to load:", error),
+    );
+  }, []);
 
   function updateTitle(value: string) {
     setTitle(value);
@@ -344,7 +353,13 @@ const [previewContent, setPreviewContent] = useState("");
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Author name"
+                list="article-author-suggestions"
               />
+              <datalist id="article-author-suggestions">
+                {authors.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "18px" }}>
