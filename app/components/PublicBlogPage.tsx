@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import BackButton from "./BackButton";
+import PageHero from "./PageHero";
 import PostCard from "./PostCard";
-import AdSlot from "./AdSlot";
 import Pagination from "./Pagination";
 
 import {
@@ -130,16 +129,12 @@ export default function PublicBlogPage({
 
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">ALL STORIES</span>
-        <h1>Blogs</h1>
-        <p>Every story we have published, newest first.</p>
-      </section>
-
-      <div className="ad-wrap">
-        <AdSlot name="blog-top" height={120} />
-      </div>
+      <PageHero
+        eyebrow="ALL STORIES"
+        title="Blogs"
+        description="Every story we have published, newest first."
+        adName="blog-top"
+      />
 
       <section className="latest-section list-section">
         {loading ? (
