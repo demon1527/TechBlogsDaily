@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../lib/site";
 import { CONTACT_EMAIL } from "../../lib/site";
 import BackButton from "../../components/BackButton";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact the TechBlogsDaily team for questions, corrections or story ideas.",
+  description:
+    "Contact the TechBlogsDaily team for questions, corrections or story ideas.",
+  alternates: { canonical: SITE_URL + "/contact" },
+  openGraph: {
+    title: "Contact | TechBlogsDaily",
+    description: "Contact the TechBlogsDaily team for questions, corrections or story ideas.",
+    url: SITE_URL + "/contact",
+    type: "website",
+  },
 };
 
 export default function Contact() {
