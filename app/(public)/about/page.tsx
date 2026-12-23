@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "../../lib/site";
 import Link from "next/link";
-import BackButton from "../../components/BackButton";
+import PageHero from "../../components/PageHero";
+import ContactEmail from "../../components/ContactEmail";
 import TopicChips from "../../components/TopicChips";
-import { CONTACT_EMAIL } from "../../lib/site";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">ABOUT US</span>
-        <h1>Welcome to TechBlogsDaily</h1>
-        <p>Tech and science news you can rely on.</p>
-      </section>
+      <PageHero
+        eyebrow="ABOUT US"
+        title="Welcome to TechBlogsDaily"
+        description="Tech and science news you can rely on."
+        adName="about-hero"
+      />
 
       <div className="prose page-prose">
         <p>
@@ -55,9 +55,7 @@ export default function About() {
         <p>
           For any inquiries or further information, please feel free to contact
           us by email at{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           , or visit our <Link className="inline-link" href="/contact">contact page</Link>.
         </p>
 
