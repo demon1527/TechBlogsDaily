@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -74,7 +75,7 @@ export function subscribeToMediaItems(
   onError: (error: Error) => void,
 ) {
   return onSnapshot(
-    query(mediaRef, orderBy("createdAt", "desc")),
+    query(mediaRef, orderBy("createdAt", "desc"), limit(100)),
     (snapshot) => {
       onData(snapshot.docs.map((item) => mapMedia(item.id, item.data())));
     },
