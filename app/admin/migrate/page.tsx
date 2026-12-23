@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { collection, doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase/firestore";
 import { posts } from "../../lib/posts";
 import { migrateDefaultCategories } from "../../lib/firebase/categories";
@@ -19,7 +19,7 @@ export default function MigrateArticlesPage() {
       let skipped = 0;
 
       for (const post of posts) {
-        const id = \`legacy-\${post.slug}\`;
+        const id = "legacy-" + post.slug;
         const articleRef = doc(db, "articles", id);
         const existing = await getDoc(articleRef);
 
@@ -28,7 +28,7 @@ export default function MigrateArticlesPage() {
           continue;
         }
 
-        const publishedDate = new Date(\`\${post.date}T12:00:00\`);
+        const publishedDate = new Date(post.date + "T12:00:00");
 
         const content = post.body
           .map((paragraph) => {
@@ -37,7 +37,7 @@ export default function MigrateArticlesPage() {
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;");
 
-            return \`<p>\${escaped}</p>\`;
+            return "<p>" + escaped + "</p>";
           })
           .join("");
 
@@ -64,7 +64,8 @@ export default function MigrateArticlesPage() {
       }
 
       setMessage(
-        \`Article migration complete: \${migrated} migrated, \${skipped} already existed.\`,
+        "Article migration complete: " + migrated + " migrated, " +
+        skipped + " already existed.",
       );
     } catch (error) {
       console.error(error);
@@ -82,7 +83,7 @@ export default function MigrateArticlesPage() {
       const migrated = await migrateDefaultCategories();
       setMessage(
         migrated > 0
-          ? \`Topic migration complete: \${migrated} default topics added.\`
+          ? "Topic migration complete: " + migrated + " default topics added."
           : "No topics needed migration. Existing topics were left unchanged.",
       );
     } catch (error) {
