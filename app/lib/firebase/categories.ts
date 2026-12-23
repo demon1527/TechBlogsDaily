@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
@@ -36,6 +37,32 @@ async function ensureSlugAvailable(slug: string, currentId?: string) {
   }
 }
 
+function mapCategory(id: string, data: Record<string, any>): Category {
+  return {
+    id,
+    name: data.name ?? "",
+    slug: data.slug ?? "",
+    createdAt: data.createdAt?.toDate?.() ?? null,
+    updatedAt: data.updatedAt?.toDate?.() ?? null,
+  };
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const snapshot = await getDocs(categoriesRef);
+  return snapshot.docs
+    .map((item) => mapCategory(item.id, item.data()))
+    .filter((category) => category.name && category.slug)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  const snapshot = await getDocs(
+    query(categoriesRef, where("slug", "==", slug), limit(1)),
+  );
+  const item = snapshot.docs[0];
+  return item ? mapCategory(item.id, item.data()) : null;
+}
+
 export function subscribeToCategories(
   onData: (categories: Category[]) => void,
   onError: (error: Error) => void,
@@ -44,17 +71,7 @@ export function subscribeToCategories(
     categoriesRef,
     (snapshot) => {
       const categories = snapshot.docs
-        .map((item) => {
-          const data = item.data();
-
-          return {
-            id: item.id,
-            name: data.name ?? "",
-            slug: data.slug ?? "",
-            createdAt: data.createdAt?.toDate?.() ?? null,
-            updatedAt: data.updatedAt?.toDate?.() ?? null,
-          };
-        })
+.map((item) => mapCategory(item.id, item.data()))
         .filter((category) => category.name && category.slug)
         .sort((a, b) => a.name.localeCompare(b.name));
 
