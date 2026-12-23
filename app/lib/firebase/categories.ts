@@ -3,13 +3,18 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
+  query,
   serverTimestamp,
   updateDoc,
-  getDocs,
+  where,
 } from "firebase/firestore";
 
 import { db } from "./firestore";
+import { toSlug } from "../slug";
+
+export const categorySlugFromName = toSlug;
 
 export type Category = {
   id: string;
@@ -20,6 +25,16 @@ export type Category = {
 };
 
 const categoriesRef = collection(db, "categories");
+
+async function ensureSlugAvailable(slug: string, currentId?: string) {
+  const existing = await getDocs(
+    query(categoriesRef, where("slug", "==", slug)),
+  );
+
+  if (existing.docs.some((item) => item.id !== currentId)) {
+    throw new Error("A topic with this name or URL already exists.");
+  }
+}
 
 export function subscribeToCategories(
   onData: (categories: Category[]) => void,
@@ -40,6 +55,7 @@ export function subscribeToCategories(
             updatedAt: data.updatedAt?.toDate?.() ?? null,
           };
         })
+        .filter((category) => category.name && category.slug)
         .sort((a, b) => a.name.localeCompare(b.name));
 
       onData(categories);
@@ -50,16 +66,13 @@ export function subscribeToCategories(
 
 export async function addCategory(name: string) {
   const cleanName = name.trim();
+  const slug = toSlug(cleanName);
 
-  if (!cleanName) {
-    throw new Error("Category name cannot be empty.");
+  if (!cleanName || cleanName.length > 100 || !slug) {
+    throw new Error("Enter a valid topic name (1–100 characters).");
   }
 
-  const slug = cleanName
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  await ensureSlugAvailable(slug);
 
   return addDoc(categoriesRef, {
     name: cleanName,
@@ -69,21 +82,15 @@ export async function addCategory(name: string) {
   });
 }
 
-export async function updateCategory(
-  id: string,
-  name: string,
-) {
+export async function updateCategory(id: string, name: string) {
   const cleanName = name.trim();
+  const slug = toSlug(cleanName);
 
-  if (!cleanName) {
-    throw new Error("Category name cannot be empty.");
+  if (!cleanName || cleanName.length > 100 || !slug) {
+    throw new Error("Enter a valid topic name (1–100 characters).");
   }
 
-  const slug = cleanName
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  await ensureSlugAvailable(slug, id);
 
   await updateDoc(doc(db, "categories", id), {
     name: cleanName,
@@ -95,6 +102,7 @@ export async function updateCategory(
 export async function deleteCategory(id: string) {
   await deleteDoc(doc(db, "categories", id));
 }
+
 export async function migrateDefaultCategories() {
   const defaultCategories = [
     "Artificial Intelligence",
@@ -107,7 +115,6 @@ export async function migrateDefaultCategories() {
   ];
 
   const snapshot = await getDocs(categoriesRef);
-
   const existingSlugs = new Set(
     snapshot.docs.map((item) => item.data().slug),
   );
@@ -115,12 +122,7 @@ export async function migrateDefaultCategories() {
   let migrated = 0;
 
   for (const name of defaultCategories) {
-    const slug = name
-      .toLowerCase()
-      .replace(/&/g, "and")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-
+    const slug = toSlug(name);
     if (existingSlugs.has(slug)) continue;
 
     await addDoc(categoriesRef, {
