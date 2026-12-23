@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   useAdminDashboardData,
-  dateCaption,
   formatAdminDate,
   STATUS_LABEL,
 } from "../lib/admin-data";
