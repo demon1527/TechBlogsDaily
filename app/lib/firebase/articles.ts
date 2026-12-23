@@ -194,6 +194,69 @@ export async function getPublishedArticlesByCategory(
   return mapSnapshot(await getDocs(articlesQuery));
 }
 
+
+export async function getPublishedArticlesByCategoryPage({
+  category,
+  pageSize = 9,
+  after,
+  before,
+}: {
+  category: string;
+  pageSize?: number;
+  after?: ArticleCursor;
+  before?: ArticleCursor;
+}): Promise<PublishedArticlePage> {
+  const baseQuery = query(
+    collection(db, "articles"),
+    where("status", "==", "published"),
+    where("category", "==", category),
+    orderBy("publishedAt", "desc"),
+    orderBy(documentId(), "desc"),
+  );
+
+  let snapshot;
+
+  if (before) {
+    snapshot = await getDocs(
+      query(
+        baseQuery,
+        endBefore(Timestamp.fromMillis(before.publishedAt), before.id),
+        limitToLast(pageSize),
+      ),
+    );
+  } else if (after) {
+    snapshot = await getDocs(
+      query(
+        baseQuery,
+        startAfter(Timestamp.fromMillis(after.publishedAt), after.id),
+        limit(pageSize + 1),
+      ),
+    );
+  } else {
+    snapshot = await getDocs(query(baseQuery, limit(pageSize + 1)));
+  }
+
+  let documents = snapshot.docs;
+  const hasNext = before ? true : documents.length > pageSize;
+
+  if (documents.length > pageSize) {
+    documents = before
+      ? documents.slice(-pageSize)
+      : documents.slice(0, pageSize);
+  }
+
+  const articles = documents.map((document) =>
+    mapArticle(document.id, document.data()),
+  );
+
+  return {
+    articles,
+    hasNext,
+    firstCursor: toCursor(articles[0]),
+    lastCursor: toCursor(articles[articles.length - 1]),
+  };
+}
+
 export async function getPublishedArticleBySlug(
   slug: string,
 ): Promise<Article | null> {
