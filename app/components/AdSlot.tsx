@@ -1,6 +1,17 @@
-// Reserved space for a Google AdSense unit. The fixed min-height stops the
-// page from jumping when the ad loads. Once AdSense is approved, put the
-// <ins class="adsbygoogle"> code inside this box.
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  subscribeToAdPlacement,
+  type AdPlacement,
+} from "../lib/firebase/ads";
+
+declare global {
+  interface Window {
+    adsbygoogle?: Array<Record<string, unknown>>;
+  }
+}
+
 export default function AdSlot({
   name,
   height = 250,
@@ -8,14 +19,104 @@ export default function AdSlot({
   name: string;
   height?: number;
 }) {
+  const [placement, setPlacement] = useState<AdPlacement | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [adError, setAdError] = useState(false);
+  const pushedKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+
+    const unsubscribe = subscribeToAdPlacement(
+      name,
+      (item) => {
+        setPlacement(item);
+        setLoading(false);
+        setAdError(false);
+      },
+      (error) => {
+        console.error("Ad placement failed to load:", name, error);
+        setPlacement(null);
+        setLoading(false);
+        setAdError(true);
+      },
+    );
+
+    return unsubscribe;
+  }, [name]);
+
+  useEffect(() => {
+    if (
+      !placement?.enabled ||
+      !placement.clientId ||
+      !placement.slotId
+    ) {
+      return;
+    }
+
+    const placementKey =
+      placement.clientId + ":" + placement.slotId + ":" + placement.format;
+
+    if (pushedKey.current === placementKey) return;
+
+    const scriptSelector =
+      'script[data-adsense-client="' + placement.clientId + '"]';
+    let script = document.querySelector<HTMLScriptElement>(scriptSelector);
+
+    if (!script) {
+      script = document.createElement("script");
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.adsenseClient = placement.clientId;
+      script.src =
+        "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+        encodeURIComponent(placement.clientId);
+
+      script.onerror = () => setAdError(true);
+      document.head.appendChild(script);
+    }
+
+    try {
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adsbygoogle.push({});
+      pushedKey.current = placementKey;
+    } catch (error) {
+      console.error("AdSense could not initialize this placement:", error);
+      setAdError(true);
+    }
+  }, [placement]);
+
+  const configured =
+    placement?.enabled && placement.clientId && placement.slotId;
+
   return (
     <aside
       className="ad-slot"
-      data-ad-slot={name}
+      data-ad-placement={name}
       style={{ minHeight: height }}
       aria-label="Advertisement"
     >
-      <span>Advertisement</span>
+      {configured && !adError ? (
+        <ins
+          className="adsbygoogle"
+          style={{ display: "block", minHeight: height }}
+          data-ad-client={placement.clientId}
+          data-ad-slot={placement.slotId}
+          data-ad-format={placement.format}
+          data-full-width-responsive="true"
+        />
+      ) : (
+        <>
+          <span>Advertisement</span>
+          <small>
+            {loading
+              ? "Loading placement..."
+              : adError
+                ? "Advertisement is temporarily unavailable"
+                : "Ad placement not configured"}
+          </small>
+        </>
+      )}
     </aside>
   );
 }
