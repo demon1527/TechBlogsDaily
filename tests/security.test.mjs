@@ -73,7 +73,7 @@ test("accepts only HTTPS or local image URLs", () => {
 
 test("uses one consistent slug format for topics", () => {
   assert.equal(toSlug("Artificial Intelligence"), "artificial-intelligence");
-  assert.equal(toSlug("R&D / AI"), "rand-and-ai");
+  assert.equal(toSlug("R&D / AI"), "r-and-d-ai");
   assert.equal(toSlug("  Space & Science  "), "space-and-science");
 });
 
