@@ -286,3 +286,35 @@ test("media library is administrator-only and validates HTTPS assets", async () 
 
   await assertSucceeds(deleteDoc(mediaRef));
 });
+
+test("ad placement configuration is public-readable and admin-managed", async () => {
+  const placementRef = doc(admin, "adPlacements", "blog-top");
+  const placement = {
+    label: "Blog listing top",
+    enabled: true,
+    clientId: "ca-pub-1234567890123456",
+    slotId: "1234567890",
+    format: "auto",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(setDoc(doc(user, "adPlacements", "blog-top"), placement));
+  await assertSucceeds(setDoc(placementRef, placement));
+  await assertSucceeds(getDoc(doc(anon, "adPlacements", "blog-top")));
+  await assertFails(updateDoc(doc(user, "adPlacements", "blog-top"), {
+    enabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertFails(setDoc(doc(admin, "adPlacements", "invalid"), {
+    ...placement,
+    clientId: "not-a-publisher-id",
+  }));
+
+  await assertSucceeds(updateDoc(placementRef, {
+    enabled: false,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(placementRef));
+});
