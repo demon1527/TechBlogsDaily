@@ -71,7 +71,7 @@ export function subscribeToCategories(
     categoriesRef,
     (snapshot) => {
       const categories = snapshot.docs
-.map((item) => mapCategory(item.id, item.data()))
+        .map((item) => mapCategory(item.id, item.data()))
         .filter((category) => category.name && category.slug)
         .sort((a, b) => a.name.localeCompare(b.name));
 
