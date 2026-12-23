@@ -35,6 +35,8 @@ export const metadata: Metadata = {
     description:
       "Discover the ideas, discoveries and innovations shaping tomorrow.",
     siteName: "TechBlogsDaily",
+    url: SITE_URL,
+    images: ["/branding/tbd-icon-transparent.png"],
     type: "website",
   },
   robots: {
