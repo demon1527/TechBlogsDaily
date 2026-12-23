@@ -46,6 +46,7 @@ export default function AdminSection() {
   function resetForm() {
     setName("");
     setEditingId(null);
+    setError(null);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
