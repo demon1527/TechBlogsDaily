@@ -350,3 +350,53 @@ test("public site settings are readable by visitors and editable only by admins"
   }));
   await assertFails(deleteDoc(adminRef));
 });
+
+test("public article submissions are private and require valid review consent", async () => {
+  const submission = {
+    name: "Jamie Writer",
+    email: "jamie@example.com",
+    title: "A new technology story",
+    category: "Technology",
+    content: "A".repeat(500),
+    status: "pending_review",
+    originalityConfirmed: true,
+    consent: true,
+    source: "website",
+    submittedAt: serverTimestamp(),
+  };
+
+  const created = await addDoc(collection(anon, "articleSubmissions"), submission);
+  const anonymousRef = doc(anon, "articleSubmissions", created.id);
+  const adminRef = doc(admin, "articleSubmissions", created.id);
+
+  await assertFails(getDoc(anonymousRef));
+  await assertFails(updateDoc(anonymousRef, {
+    status: "approved",
+    adminNotes: "",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(anonymousRef));
+  await assertSucceeds(getDoc(adminRef));
+
+  await assertSucceeds(updateDoc(adminRef, {
+    status: "approved",
+    adminNotes: "Editorial review passed.",
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertFails(addDoc(collection(anon, "articleSubmissions"), {
+    ...submission,
+    originalityConfirmed: false,
+  }));
+  await assertFails(addDoc(collection(anon, "articleSubmissions"), {
+    ...submission,
+    content: "Too short",
+  }));
+  await assertFails(updateDoc(adminRef, {
+    status: "published_without_payment",
+    adminNotes: "",
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertSucceeds(deleteDoc(adminRef));
+});
