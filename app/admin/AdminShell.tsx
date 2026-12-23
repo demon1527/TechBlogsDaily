@@ -9,6 +9,7 @@ import { IconGlobe, IconLogOut } from "./icons";
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/activity", label: "Activity" },
   { href: "/admin/articles", label: "Articles" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/featured-stories", label: "Featured Stories" },
