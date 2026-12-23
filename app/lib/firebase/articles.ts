@@ -6,6 +6,7 @@ import {
   documentId,
   endBefore,
   getDocs,
+  getDoc,
   getCountFromServer,
   limit,
   limitToLast,
@@ -144,14 +145,12 @@ function toCursor(article: Article | undefined): ArticleCursor | null {
   };
 }
 
-export async function getArticles(): Promise<Article[]> {
-  const snapshot = await getDocs(collection(db, "articles"));
+export async function getArticleById(id: string): Promise<Article | null> {
+  const snapshot = await getDoc(doc(db, "articles", id));
 
-  return mapSnapshot(snapshot).sort(
-    (a, b) =>
-      (b.updatedAt?.getTime() ?? 0) -
-      (a.updatedAt?.getTime() ?? 0),
-  );
+  return snapshot.exists()
+    ? mapArticle(snapshot.id, snapshot.data())
+    : null;
 }
 
 /**
@@ -200,19 +199,6 @@ export async function getPublishedArticleCountsByCategory(
   );
 
   return Object.fromEntries(results);
-}
-
-export async function getPublishedArticlesByCategory(
-  category: string,
-): Promise<Article[]> {
-  const articlesQuery = query(
-    collection(db, "articles"),
-    where("status", "==", "published"),
-    where("category", "==", category),
-    orderBy("publishedAt", "desc"),
-  );
-
-  return mapSnapshot(await getDocs(articlesQuery));
 }
 
 
