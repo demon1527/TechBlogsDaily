@@ -42,6 +42,17 @@ export default function PrivacyPolicy() {
           us at the contact address below.
         </p>
 
+        <h2>Article submission applications</h2>
+        <p>
+          If you apply to publish an article, we store the name and email address
+          you provide, the article title, selected topic, submitted text and
+          submission time. Administrators can access these applications to
+          review the content and contact you about editorial feedback and
+          possible publishing terms. Submitting an application does not
+          automatically publish your article. The form does not collect payment
+          card or banking details.
+        </p>
+
         <h2>How we use information</h2>
         <p>
           We use this information to run and secure the site, understand which
