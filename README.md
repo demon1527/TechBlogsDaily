@@ -120,3 +120,17 @@ The Firestore rules include separate permissions for authors, media, newsletter 
 The contact email is currently `techpulse108@gmail.com`. Replace it in `app/lib/site.ts` with the publication's confirmed contact address.
 
 Ad placements are represented by `app/components/AdSlot.tsx`. Configure the AdSense publisher ID only after the account and ad units are ready.
+
+## Paid article submissions
+
+The public `/submit-article` page accepts original article applications. Submissions are stored as plain text in the private `articleSubmissions` collection and are visible only to administrators. The admin Submissions page supports review statuses and internal notes.
+
+- Submission does not guarantee acceptance or publication.
+- Pricing and publishing terms are agreed with the applicant separately before payment or publication.
+- Payment confirmation is manual; no payment processor or checkout is integrated.
+- Marking an application as paid does not publish it. An administrator must create and publish the article separately.
+- The submission form does not collect card or banking information.
+
+## Public navigation and theme
+
+The public navigation keeps Home, Blogs and Features visible. The hamburger menu contains the remaining site links and a nested Topics folder. Dark mode is the default; visitors can switch to light mode using the navbar theme control. Public page headings use a shared right-side ad layout, and article cards use a consistent compact height.
