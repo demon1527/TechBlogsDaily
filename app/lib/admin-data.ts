@@ -1,122 +1,140 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import {
-  deleteArticle as deleteFirestoreArticle,
-  subscribeToArticles,
-  type ArticleStatus,
+  getAdminArticleCounts,
+  getRecentAdminArticles,
+  type Article,
+  type AdminArticleCounts,
 } from "./firebase/articles";
-
-export type { ArticleStatus };
-
-export type ArticleStyle = "ai" | "space" | "engineering";
+import {
+  subscribeToAdminActivity,
+  type AdminActivity,
+} from "./firebase/activity";
 
 export type AdminArticle = {
   id: string;
   title: string;
-  slug: string;
-  excerpt: string;
   category: string;
   author: string;
-  status: ArticleStatus;
+  status: "draft" | "published" | "scheduled";
   date: string;
-  updatedAt: string;
-  style: ArticleStyle;
+  featured: boolean;
 };
 
-export type ActivityItem = {
+export type AdminActivityItem = {
   id: string;
   text: string;
   date: string;
 };
 
-function toISODate(date: Date | null): string {
-  return date ? date.toISOString().slice(0, 10) : "";
+const EMPTY_COUNTS: AdminArticleCounts = {
+  total: 0,
+  published: 0,
+  draft: 0,
+  scheduled: 0,
+};
+
+export function mapAdminArticle(article: Article): AdminArticle {
+  const date =
+    article.publishedAt ??
+    article.scheduledAt ??
+    article.updatedAt ??
+    article.createdAt;
+
+  return {
+    id: article.id,
+    title: article.title,
+    category: article.category,
+    author: article.author,
+    status: article.status,
+    date: date?.toISOString() ?? "",
+    featured: article.featured,
+  };
 }
 
-function getStyle(category: string): ArticleStyle {
-  const value = category.toLowerCase();
-
-  if (value.includes("space")) return "space";
-  if (value.includes("engineering")) return "engineering";
-
-  return "ai";
+function mapActivity(item: AdminActivity): AdminActivityItem {
+  return {
+    id: item.id,
+    text: item.text,
+    date: item.createdAt?.toISOString() ?? "",
+  };
 }
 
-export function useAdminData() {
-  const [articles, setArticles] = useState<AdminArticle[]>([]);
+export function useAdminDashboardData() {
+  const [stats, setStats] = useState<AdminArticleCounts>(EMPTY_COUNTS);
+  const [recent, setRecent] = useState<AdminArticle[]>([]);
+  const [activity, setActivity] = useState<AdminActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToArticles(
-      (firebaseArticles) => {
-        const mapped: AdminArticle[] = firebaseArticles.map((article) => {
-          const relevantDate =
-            article.status === "published"
-              ? article.publishedAt ?? article.createdAt
-              : article.status === "scheduled"
-                ? article.scheduledAt
-                : article.updatedAt;
+    let active = true;
 
-          return {
-            id: article.id,
-            title: article.title,
-            slug: article.slug,
-            excerpt: article.description,
-            category: article.category,
-            author: article.author,
-            status: article.status,
-            date: toISODate(relevantDate),
-            updatedAt: toISODate(article.updatedAt),
-            style: getStyle(article.category),
-          };
-        });
+    Promise.all([
+      getAdminArticleCounts(),
+      getRecentAdminArticles(5),
+    ])
+      .then(([counts, articles]) => {
+        if (!active) return;
+        setStats(counts);
+        setRecent(articles.map(mapAdminArticle));
+      })
+      .catch((err) => {
+        console.error("Admin dashboard data failed to load:", err);
+        if (active) setError("Unable to load dashboard statistics.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-        setArticles(mapped);
-        setLoading(false);
-        setError(null);
+    const unsubscribe = subscribeToAdminActivity(
+      (items) => {
+        if (active) setActivity(items.map(mapActivity));
       },
-      (firebaseError) => {
-        console.error("Firestore articles error:", firebaseError);
-        setError(firebaseError.message);
-        setLoading(false);
+      (err) => {
+        console.error("Admin activity failed to load:", err);
+        if (active) setError("Unable to load recent activity.");
       },
     );
 
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
-  async function removeArticle(id: string) {
-    await deleteFirestoreArticle(id);
-  }
-
-  return {
-    articles,
-    activity: [] as ActivityItem[],
-    loading,
-    error,
-    deleteArticle: removeArticle,
-  };
+  return { stats, recent, activity, loading, error };
 }
 
-export const STATUS_LABEL: Record<ArticleStatus, string> = {
-  published: "Published",
-  draft: "Draft",
-  scheduled: "Scheduled",
-};
+export function formatAdminDate(value: string) {
+  if (!value) return "—";
 
-export function formatAdminDate(iso: string) {
-  if (!iso) return "Not set";
+  const date = new Date(value);
 
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
-    year: "numeric",
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    timeZone: "UTC",
+    year: "numeric",
   });
 }
 
-export function dateCaption(status: ArticleStatus) {
-  if (status === "published") return "Published";
-  if (status === "scheduled") return "Goes live";
-  return "Last edited";
+export function dateCaption(article: AdminArticle) {
+  if (article.status === "scheduled") {
+    return "Scheduled for " + formatAdminDate(article.date);
+  }
+
+  if (article.status === "published") {
+    return "Published " + formatAdminDate(article.date);
+  }
+
+  return "Updated " + formatAdminDate(article.date);
 }
+
+export const STATUS_LABEL = {
+  draft: "Draft",
+  published: "Published",
+  scheduled: "Scheduled",
+} as const;
