@@ -14,7 +14,7 @@ function getReadTime(content: string) {
   const plainText = content.replace(/<[^>]*>/g, " ");
   const words = plainText.trim().split(/\s+/).filter(Boolean).length;
 
-  return \`\${Math.max(1, Math.ceil(words / 200))} MIN READ\`;
+  return `${Math.max(1, Math.ceil(words / 200))} MIN READ`;
 }
 
 function getArtworkClass(category: string) {
@@ -85,7 +85,7 @@ export default function FeaturedSection({
       <div className="featured-grid featured-top-layout">
         <article className="featured-main">
           <Link
-            href={\`/blog/\${main.slug}\`}
+            href={`/blog/${main.slug}`}
             className="card-link"
           >
             <div className="featured-art">
@@ -133,11 +133,11 @@ export default function FeaturedSection({
           {extra.map((article, index) => (
             <article className="featured-extra-card" key={article.id}>
               <Link
-                href={\`/blog/\${article.slug}\`}
+                href={`/blog/${article.slug}`}
                 className="card-link"
               >
                 <div
-                  className={\`featured-extra-art \${getArtworkClass(article.category)}\`}
+                  className={`featured-extra-art ${getArtworkClass(article.category)}`}
                 >
                   {article.imageUrl ? (
                     <img
