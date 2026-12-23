@@ -178,3 +178,45 @@ test("newsletter signups are validated, private, and admin-managed", async () =>
   }));
   await assertSucceeds(deleteDoc(doc(admin, "newsletterSubscribers", emailHash)));
 });
+
+test("newsletter signups are validated, private, and admin-managed", async () => {
+  const emailHash = "a".repeat(64);
+  const subscriberRef = doc(anon, "newsletterSubscribers", emailHash);
+  const subscriber = {
+    email: "reader@example.com",
+    emailHash,
+    status: "active",
+    consent: true,
+    source: "website",
+    createdAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(subscriberRef, subscriber));
+  await assertFails(getDoc(subscriberRef));
+  await assertFails(updateDoc(subscriberRef, {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(subscriberRef));
+
+  // Repeated signups cannot overwrite the existing record.
+  await assertFails(setDoc(subscriberRef, subscriber));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "b".repeat(64)), {
+    ...subscriber,
+    email: "not-an-email",
+    emailHash: "b".repeat(64),
+  }));
+
+  await assertFails(setDoc(doc(anon, "newsletterSubscribers", "c".repeat(64)), {
+    ...subscriber,
+    emailHash: "a".repeat(64),
+  }));
+
+  await assertSucceeds(getDoc(doc(admin, "newsletterSubscribers", emailHash)));
+  await assertSucceeds(updateDoc(doc(admin, "newsletterSubscribers", emailHash), {
+    status: "unsubscribed",
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(deleteDoc(doc(admin, "newsletterSubscribers", emailHash)));
+});
