@@ -10,8 +10,18 @@ import {
 } from "../../lib/firebase/ads";
 
 const SUGGESTED_PLACEMENTS = [
+  { id: "home-mid", label: "Homepage mid-page banner" },
+  { id: "blog-top", label: "Blog listing heading banner" },
+  { id: "categories-hero", label: "Categories heading banner" },
+  { id: "category-hero", label: "Topic page heading banner" },
+  { id: "featured-top", label: "Featured page heading banner" },
   { id: "featured-sidebar", label: "Featured stories sidebar" },
-  { id: "blog-top", label: "Blog listing top banner" },
+  { id: "about-hero", label: "About page heading banner" },
+  { id: "contact-hero", label: "Contact page heading banner" },
+  { id: "features-hero", label: "Features page heading banner" },
+  { id: "privacy-hero", label: "Privacy page heading banner" },
+  { id: "terms-hero", label: "Terms page heading banner" },
+  { id: "submit-hero", label: "Blog submission page heading banner" },
   { id: "post-bottom", label: "Article bottom banner" },
 ];
 
