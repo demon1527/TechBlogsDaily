@@ -365,6 +365,9 @@ const [previewContent, setPreviewContent] = useState("");
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
+              <p style={{ fontSize: "12px", color: "#777", lineHeight: 1.5, marginTop: "7px" }}>
+                Entered in your local timezone. Automatic publishing runs every five minutes (UTC).
+              </p>
             </div>
 
             {error && (
