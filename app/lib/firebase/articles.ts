@@ -15,6 +15,8 @@ import {
   startAfter,
   Timestamp,
   updateDoc,
+  type DocumentData,
+  type QuerySnapshot,
   where,
 } from "firebase/firestore";
 
@@ -106,7 +108,7 @@ function mapArticle(
   };
 }
 
-function mapSnapshot(snapshot: Awaited<ReturnType<typeof getDocs>>) {
+function mapSnapshot(snapshot: QuerySnapshot<DocumentData, DocumentData>): Article[] {
   return snapshot.docs.map((document) =>
     mapArticle(document.id, document.data()),
   );
