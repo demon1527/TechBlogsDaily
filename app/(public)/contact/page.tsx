@@ -33,6 +33,13 @@ export default function Contact() {
         </p>
         <p>We read every message and aim to reply within a few working days.</p>
 
+        <h2>Submit an article</h2>
+        <p>
+          Interested in publishing your work with us? Use our{" "}
+          <a className="inline-link" href="/submit-article">article submission application</a>
+          . Our team will review it and contact you about availability and pricing.
+        </p>
+
         <h2>Corrections</h2>
         <p>
           If you spot a mistake in a story, send us the link and what should
