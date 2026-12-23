@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  getArticles,
+  getArticleById,
   updateArticle,
   type Article,
   type ArticleInput,
@@ -86,8 +86,7 @@ export default function EditArticlePage() {
   useEffect(() => {
     async function loadArticle() {
       try {
-        const articles = await getArticles();
-        const found = articles.find((item) => item.id === id);
+        const found = await getArticleById(id);
 
         if (!found) {
           setArticle(null);
