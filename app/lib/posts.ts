@@ -10,6 +10,7 @@ export type Post = {
   date: string; // ISO date
   style: "ai" | "space" | "engineering";
   featured?: boolean;
+  imageUrl?: string;
   body: string[];
 };
 

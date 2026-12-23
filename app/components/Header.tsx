@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Brand from "./Brand";
+import ThemeToggle from "./ThemeToggle";
 import { categories, getPostsByCategory } from "../lib/posts";
 
 const links = [
@@ -93,7 +94,9 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
-          <div className="topics-wrap" ref={topicsRef}>
+  <ThemeToggle />
+
+  <div className="topics-wrap" ref={topicsRef}>
             <button
               type="button"
               className={`topics-toggle${topicsOpen ? " active" : ""}`}

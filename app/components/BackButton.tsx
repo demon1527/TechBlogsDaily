@@ -1,9 +1,29 @@
-import Link from "next/link";
+"use client";
 
-export default function BackButton({ label = "Back to home" }: { label?: string }) {
+import { useRouter } from "next/navigation";
+
+export default function BackButton({
+  label = "Back",
+}: {
+  label?: string;
+}) {
+  const router = useRouter();
+
+  function handleBack() {
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  }
+
   return (
-    <Link href="/" className="back-button">
-      <span aria-hidden="true">←</span> {label}
-    </Link>
+    <button
+      type="button"
+      onClick={handleBack}
+      className="back-button"
+    >
+      ← {label}
+    </button>
   );
 }

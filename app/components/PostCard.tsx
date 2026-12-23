@@ -14,17 +14,33 @@ export default function PostCard({
     <article className={`latest-card${variant === "tall" ? " tall" : ""}`}>
       <Link href={`/blog/${post.slug}`} className="card-link">
         <div className={`latest-art ${post.style}`}>
+          {post.imageUrl ? (
+            <img
+              src={post.imageUrl}
+              alt={post.title}
+              className="card-featured-image"
+            />
+          ) : (
+            <span className="latest-art-symbol">
+              {symbols[post.style]}
+            </span>
+          )}
+
           <span className="art-number">
             {String(index + 1).padStart(2, "0")} / TECHBLOGSDAILY
           </span>
-          <span className="latest-art-symbol">{symbols[post.style]}</span>
-          <span className="art-label">READ STORY ↗</span>
+
+          <span className="art-label">READ STORY &#8599;</span>
         </div>
 
         <div className="latest-card-copy">
-          <span className="article-category">{post.category.toUpperCase()}</span>
+          <span className="article-category">
+            {post.category.toUpperCase()}
+          </span>
+
           <h3>{post.title}</h3>
           <p>{post.description}</p>
+
           <div className="article-meta">
             <span>TECHBLOGSDAILY</span>
             <span>{post.readTime.toUpperCase()}</span>

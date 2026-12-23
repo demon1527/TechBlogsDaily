@@ -59,8 +59,6 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      <p className="tp-admin-demo">Preview mode - sample data</p>
-
       <section className="tp-admin-stats" aria-label="Article statistics">
         {stats.map((stat) => (
           <article className="tp-admin-card tp-stat" key={stat.label}>

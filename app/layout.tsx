@@ -48,16 +48,32 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {adsenseClient && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
-            crossOrigin="anonymous"
-          />
-        )}
-      </head>
+  <script
+    dangerouslySetInnerHTML={{
+      __html: `
+        (function () {
+          try {
+            var theme = localStorage.getItem("techblogs-theme");
+            document.documentElement.dataset.theme =
+              theme === "light" ? "light" : "dark";
+          } catch (e) {
+            document.documentElement.dataset.theme = "dark";
+          }
+        })();
+      `,
+    }}
+  />
+
+  {adsenseClient && (
+    <script
+      async
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+      crossOrigin="anonymous"
+    />
+  )}
+</head>
       <body>
         {children}
       </body>
