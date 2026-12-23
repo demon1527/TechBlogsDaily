@@ -20,6 +20,7 @@ import { sanitizeArticleHtml } from "../lib/security/sanitize";
 import BackButton from "./BackButton";
 import PostCard from "./PostCard";
 import AdSlot from "./AdSlot";
+import { SITE_URL } from "../lib/site";
 
 function getArticleStyle(category: string): Post["style"] {
   const value = category.toLowerCase();
@@ -140,10 +141,41 @@ export default function PublicArticlePage({ slug }: { slug: string }) {
   }
 
   const displayPost = toPost(post);
+  const articleStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.description,
+    image: post.imageUrl ? [post.imageUrl] : undefined,
+    datePublished: post.publishedAt?.toISOString(),
+    dateModified: (post.updatedAt ?? post.publishedAt)?.toISOString(),
+    author: {
+      "@type": "Person",
+      name: post.author || "TechBlogsDaily Editorial",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "TechBlogsDaily",
+      logo: {
+        "@type": "ImageObject",
+        url: SITE_URL + "/branding/favicon-64.png",
+      },
+    },
+    articleSection: post.category,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": SITE_URL + "/blog/" + encodeURIComponent(post.slug),
+    },
+  };
+  const articleJsonLd = JSON.stringify(articleStructuredData).replace(/</g, "\\u003c");
 
   return (
     <main>
       <article className="post">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+        />
         <div className="post-top">
           <BackButton />
         </div>
