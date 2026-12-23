@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "../../components/BackButton";
-import { categories } from "../../lib/posts";
+import TopicChips from "../../components/TopicChips";
 import { CONTACT_EMAIL } from "../../lib/site";
 
 export const metadata: Metadata = {
@@ -41,13 +41,7 @@ export default function About() {
         </p>
 
         <h2>What we cover</h2>
-        <div className="topic-chips">
-          {categories.map((c) => (
-            <Link href={`/category/${c.slug}`} key={c.slug}>
-              {c.name}
-            </Link>
-          ))}
-        </div>
+        <TopicChips />
 
         <h2>Get in touch</h2>
         <p>
