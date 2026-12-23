@@ -122,7 +122,10 @@ export default function SubmitArticlePage() {
               <button
                 type="button"
                 className="primary-button"
-                onClick={() => setSuccess(false)}
+                onClick={() => {
+                  setForm({ ...EMPTY_FORM, category: categories[0]?.name ?? "" });
+                  setSuccess(false);
+                }}
               >
                 Submit another article
               </button>
