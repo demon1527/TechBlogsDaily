@@ -79,7 +79,7 @@ export default function Header() {
 
         <nav
           id="main-nav"
-          className={\`main-nav\${open ? " open" : ""}\`}
+          className={`main-nav${open ? " open" : ""}`}
           aria-label="Main navigation"
         >
           {links.map((link) => (
@@ -96,7 +96,7 @@ export default function Header() {
           <div className="nav-topics">
             <span className="nav-topics-label">TOPICS</span>
             {categories.map((category) => (
-              <Link key={category.id} href={\`/category/\${category.slug}\`}>
+              <Link key={category.id} href={`/category/${category.slug}`}>
                 {category.name} <span aria-hidden="true">&#8599;</span>
               </Link>
             ))}
@@ -109,7 +109,7 @@ export default function Header() {
           <div className="topics-wrap" ref={topicsRef}>
             <button
               type="button"
-              className={\`topics-toggle\${topicsOpen ? " active" : ""}\`}
+              className={`topics-toggle${topicsOpen ? " active" : ""}`}
               aria-expanded={topicsOpen}
               aria-controls="topics-menu"
               onClick={() => setTopicsOpen((value) => !value)}
@@ -131,7 +131,7 @@ export default function Header() {
                   categories.map((category) => (
                     <Link
                       key={category.id}
-                      href={\`/category/\${category.slug}\`}
+                      href={`/category/${category.slug}`}
                     >
                       <span>{category.name}</span>
                     </Link>
@@ -151,7 +151,7 @@ export default function Header() {
 
         <button
           type="button"
-          className={\`menu-toggle\${open ? " active" : ""}\`}
+          className={`menu-toggle${open ? " active" : ""}`}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="main-nav"
