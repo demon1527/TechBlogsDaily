@@ -7,7 +7,6 @@ import {
   addCategory,
   updateCategory,
   deleteCategory,
-  migrateDefaultCategories,
   categorySlugFromName,
   type Category,
 } from "../../lib/firebase/categories";
@@ -23,10 +22,6 @@ export default function AdminSection() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    migrateDefaultCategories().catch((err) => {
-      console.error("Category migration failed:", err);
-    });
-
     const unsubscribe = subscribeToCategories(
       (data) => {
         setCategories(data);
