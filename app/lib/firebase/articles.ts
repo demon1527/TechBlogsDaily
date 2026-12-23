@@ -467,29 +467,6 @@ export async function getAdminArticlesPage({
   };
 }
 
-export function subscribeToArticles(
-  onData: (articles: Article[]) => void,
-  onError: (error: Error) => void,
-) {
-  return onSnapshot(
-    collection(db, "articles"),
-    (snapshot) => {
-      const articles = snapshot.docs
-        .map((document) =>
-          mapArticle(document.id, document.data()),
-        )
-        .sort(
-          (a, b) =>
-            (b.updatedAt?.getTime() ?? 0) -
-            (a.updatedAt?.getTime() ?? 0),
-        );
-
-      onData(articles);
-    },
-    (error) => onError(error),
-  );
-}
-
 export function subscribeToPublishedArticles(
   onData: (articles: Article[]) => void,
   onError: (error: Error) => void,
