@@ -51,6 +51,7 @@ export default function AdSlot({
       !placement.clientId ||
       !placement.slotId
     ) {
+      pushedKey.current = null;
       return;
     }
 
