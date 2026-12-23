@@ -1254,3 +1254,264 @@
     min-width: 0;
   }
 }
+
+
+/* ---------- Firestore-backed dashboard and paginated articles ---------- */
+
+.tp-admin-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.tp-admin-stat-icon.yellow {
+  background: #fff5d5;
+  color: #8a6800;
+}
+
+.tp-admin-stat-icon.green {
+  background: #e7f5ed;
+  color: #1f7a4a;
+}
+
+.tp-admin-stat-icon.blue {
+  background: #e8effd;
+  color: #3a63b8;
+}
+
+.tp-admin-stat-icon.purple {
+  background: #f0eafd;
+  color: #7044ad;
+}
+
+.tp-admin-error {
+  padding: 12px 14px;
+  border: 1px solid #f1c5c2;
+  border-radius: 8px;
+  background: #fff0ef;
+  color: #a12b24;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tp-admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tp-admin-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tp-admin-table th {
+  padding: 13px 12px;
+  background: #fafaf8;
+  color: #888;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tp-admin-table td {
+  padding: 15px 12px;
+  border-top: 1px solid #f0f0ed;
+  color: #444;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.tp-admin-table td:first-child {
+  min-width: 220px;
+}
+
+.tp-admin-table td strong {
+  display: block;
+  color: #222;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tp-admin-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #999;
+  font-size: 11px;
+}
+
+.tp-article-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tp-article-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #e7e7e4;
+  border-radius: 7px;
+  background: #fff;
+  color: #555;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tp-article-filters button.active {
+  border-color: #f4c542;
+  background: #fff8df;
+  color: #3d3100;
+}
+
+.tp-article-filters button span {
+  color: #999;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-article-search {
+  display: grid;
+  gap: 7px;
+  max-width: 420px;
+  margin-bottom: 20px;
+  color: #666;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tp-article-search input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #e1e1dc;
+  border-radius: 7px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+}
+
+.tp-article-search input:focus {
+  border-color: #c9a52d;
+  outline: 2px solid rgba(244, 197, 66, 0.2);
+}
+
+.tp-article-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.tp-admin-delete {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #b3261e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tp-admin-delete:hover {
+  text-decoration: underline;
+}
+
+.tp-admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #f0f0ed;
+}
+
+.tp-admin-pagination button,
+.tp-modal-actions button {
+  padding: 9px 13px;
+  border: 1px solid #e0e0dc;
+  border-radius: 7px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tp-admin-pagination button:disabled,
+.tp-modal-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tp-admin-pagination span {
+  color: #777;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-modal-actions button.danger {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
+
+.tp-activity-list {
+  display: grid;
+  gap: 0;
+}
+
+.tp-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #f0f0ed;
+}
+
+.tp-activity-item:first-child {
+  border-top: 0;
+}
+
+.tp-activity-item strong {
+  display: block;
+  color: #333;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.tp-activity-item small {
+  display: block;
+  margin-top: 3px;
+  color: #999;
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .tp-article-filters {
+    gap: 6px;
+  }
+
+  .tp-article-filters button {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  .tp-admin-pagination {
+    gap: 10px;
+  }
+}
