@@ -262,3 +262,27 @@ test("author profiles are public-readable and admin-managed", async () => {
   }));
   await assertSucceeds(deleteDoc(authorRef));
 });
+
+test("media library is administrator-only and validates HTTPS assets", async () => {
+  const mediaRef = doc(admin, "media", "image-1");
+  const media = {
+    title: "Featured image",
+    url: "https://images.example.com/feature.jpg",
+    altText: "A technology circuit board",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertFails(getDocs(collection(anon, "media")));
+  await assertFails(setDoc(doc(user, "media", "unauthorized"), media));
+  await assertSucceeds(setDoc(mediaRef, media));
+  await assertSucceeds(getDoc(mediaRef));
+  await assertFails(getDoc(doc(anon, "media", "image-1")));
+
+  await assertFails(setDoc(doc(admin, "media", "insecure"), {
+    ...media,
+    url: "http://images.example.com/feature.jpg",
+  }));
+
+  await assertSucceeds(deleteDoc(mediaRef));
+});
