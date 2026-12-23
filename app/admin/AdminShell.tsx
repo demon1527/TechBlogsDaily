@@ -11,6 +11,7 @@ const adminLinks = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/activity", label: "Activity" },
   { href: "/admin/articles", label: "Articles" },
+  { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/featured-stories", label: "Featured Stories" },
   { href: "/admin/media", label: "Media" },
