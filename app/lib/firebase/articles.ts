@@ -471,9 +471,9 @@ export function subscribeToFeaturedArticles(
   );
 }
 
-export async function deleteArticle(id: string) {
+export async function deleteArticle(id: string, title?: string) {
   await deleteDoc(doc(db, "articles", id));
-  await logAdminActivity("Deleted an article");
+  await logAdminActivity("Deleted article: " + (title || id));
 }
 
 export async function createArticle(data: ArticleInput) {
