@@ -24,7 +24,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="contact-page themed-page">
+    <main className="contact-page">
       <header className="contact-heading">
         <span className="home-section-label">GET IN TOUCH</span>
         <h1>Contact TechBlogsDaily</h1>
