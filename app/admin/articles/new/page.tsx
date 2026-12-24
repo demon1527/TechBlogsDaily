@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,20 +8,11 @@ import {
   type ArticleInput,
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import { subscribeToCategories, type Category } from "../../../lib/firebase/categories";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
 } from "../../../lib/security/urls";
-
-const categories = [
-  "Artificial Intelligence",
-  "Technology",
-  "Science",
-  "Engineering",
-  "Space",
-  "Innovation",
-  "Gadgets",
-];
 
 function generateSlug(value: string) {
   return value
@@ -40,7 +31,8 @@ export default function NewArticlePage() {
   const [slugEdited, setSlugEdited] = useState(false);
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [category, setCategory] = useState("Technology");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [category, setCategory] = useState("");
   const [author, setAuthor] = useState("Admin");
   const [scheduledAt, setScheduledAt] = useState("");
   const [saving, setSaving] = useState(false);
@@ -86,6 +78,11 @@ const [previewContent, setPreviewContent] = useState("");
     setError("");
 
     const content = editorRef.current?.innerHTML.trim() ?? "";
+
+    if (!category) {
+      setError("Please add a category in Admin → Categories before creating an article.");
+      return;
+    }
 
     if (!title.trim()) {
       setError("Please enter an article title.");
@@ -330,8 +327,8 @@ const [previewContent, setPreviewContent] = useState("");
                 onChange={(e) => setCategory(e.target.value)}
               >
                 {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
+                  <option key={item.id} value={item.name}>
+                    {item.name}
                   </option>
                 ))}
               </select>
