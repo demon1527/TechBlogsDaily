@@ -156,5 +156,5 @@ export default function PublicArticlePage({ slug, searchTerm = "" }: { slug: str
       {related.length > 0 && <section className="latest-section article-more-stories"><div className="section-heading"><div><span className="section-label">KEEP EXPLORING</span><h2>More <span>stories.</span></h2></div></div><div className="latest-grid">{related.map((p, i) => <PostCard post={p} index={i} key={p.slug} />)}</div></section>}
       <AdSlot name="post-bottom" height={250} />
     </main>
-
+  );
 }
