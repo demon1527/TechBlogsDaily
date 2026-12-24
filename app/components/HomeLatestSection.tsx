@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  getLatestPublishedArticles,
-  type Article,
-} from "../lib/firebase/articles";
+import type { Article } from "../lib/firebase/articles";
 import type { Post } from "../lib/posts";
 import PostCard from "./PostCard";
 
@@ -54,6 +51,8 @@ export default function HomeLatestSection() {
 
     async function loadArticles() {
       try {
+        // Keep the Firebase client SDK out of the server/RSC module graph.
+        const { getLatestPublishedArticles } = await import("../lib/firebase/articles");
         const data = await getLatestPublishedArticles(6);
         if (active) setArticles(data.map(toPost));
       } catch (err) {
@@ -64,7 +63,7 @@ export default function HomeLatestSection() {
       }
     }
 
-    loadArticles();
+    void loadArticles();
 
     return () => {
       active = false;
