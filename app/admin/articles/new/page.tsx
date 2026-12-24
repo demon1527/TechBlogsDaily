@@ -40,6 +40,17 @@ export default function NewArticlePage() {
   const [previewOpen, setPreviewOpen] = useState(false);
 const [previewContent, setPreviewContent] = useState("");
 
+  useEffect(() => {
+    return subscribeToCategories((items) => {
+      setCategories(items);
+      setCategory((current) =>
+        current && items.some((item) => item.name === current)
+          ? current
+          : items[0]?.name ?? ""
+      );
+    }, (err) => setError(err.message));
+  }, []);
+
   function updateTitle(value: string) {
     setTitle(value);
 
