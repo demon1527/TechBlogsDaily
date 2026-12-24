@@ -2,50 +2,87 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+
 import {
   getPublishedArticles,
   type Article,
 } from "../lib/firebase/articles";
-import type { Post } from "../lib/posts";
-import PostCard from "./PostCard";
 
-function getArticleStyle(category: string): Post["style"] {
-  const value = category.toLowerCase();
+import { categories } from "../lib/posts";
+import AdSlot from "./AdSlot";
 
-  if (value.includes("artificial intelligence")) return "ai";
-  if (value.includes("space")) return "space";
-
-  return "engineering";
-}
-
-function toPost(article: Article): Post {
-  const date =
-    article.publishedAt ??
-    article.createdAt ??
-    article.updatedAt ??
-    new Date();
-
-  const words = article.content
+function getReadTime(content: string) {
+  const words = content
     .replace(/<[^>]*>/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
 
-  return {
-    slug: article.slug,
-    category: article.category,
-    title: article.title,
-    description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
-    date: date.toISOString().slice(0, 10),
-    style: getArticleStyle(article.category),
-    imageUrl: article.imageUrl,
-    body: [],
-  };
+  return `${Math.max(1, Math.ceil(words.length / 200))} min read`;
+}
+
+function formatDate(date: Date | null) {
+  if (!date || isNaN(date.getTime())) {
+    return "Recently published";
+  }
+
+  return date.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function ArticleCard({
+  article,
+  size = "normal",
+}: {
+  article: Article;
+  size?: "large" | "small" | "normal";
+}) {
+  const date = article.publishedAt ?? article.createdAt;
+
+  return (
+    <article className={`home-article-card ${size}`}>
+      <Link
+        href={`/blog/${article.slug}`}
+        className="home-article-link"
+      >
+        <div className="home-article-image">
+          {article.imageUrl ? (
+            <img
+              src={article.imageUrl}
+              alt={article.title}
+              loading="lazy"
+            />
+          ) : (
+            <div className="home-article-placeholder">
+              TECHBLOGSDAILY
+            </div>
+          )}
+        </div>
+
+        <div className="home-article-content">
+          <span className="home-article-category">
+            {article.category}
+          </span>
+
+          <h2>{article.title}</h2>
+
+          <p>{article.description}</p>
+
+          <div className="home-article-meta">
+            <span>{formatDate(date)}</span>
+            <span>{getReadTime(article.content)}</span>
+          </div>
+        </div>
+      </Link>
+    </article>
+  );
 }
 
 export default function HomeLatestSection() {
-  const [articles, setArticles] = useState<Post[]>([]);
+  const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -54,16 +91,7 @@ export default function HomeLatestSection() {
       try {
         const data = await getPublishedArticles();
 
-        const latest = data
-          .sort(
-            (a, b) =>
-              (b.publishedAt?.getTime() ?? b.createdAt?.getTime() ?? 0) -
-              (a.publishedAt?.getTime() ?? a.createdAt?.getTime() ?? 0),
-          )
-          .slice(0, 6)
-          .map(toPost);
-
-        setArticles(latest);
+        setArticles(data.slice(0, 8));
       } catch (err) {
         console.error("Failed to load homepage articles:", err);
         setError(true);
@@ -75,33 +103,122 @@ export default function HomeLatestSection() {
     loadArticles();
   }, []);
 
-  return (
-    <section className="latest-section" id="latest">
-      <div className="section-heading">
-        <div>
-          <span className="section-label">WHAT'S HAPPENING</span>
-          <h2>
-            The latest <span>blogs.</span>
-          </h2>
-        </div>
+  const topArticles = articles.slice(0, 4);
+  const remainingArticles = articles.slice(4, 8);
 
-        <Link href="/blog" className="latest-indicator">
-          <span className="live-dot" /> ALL STORIES &#8599;
-        </Link>
+  return (
+    <section className="home-latest">
+
+      <div className="home-latest-heading">
+        <div>
+          <span className="home-section-label">
+            TECHBLOGSDAILY
+          </span>
+
+          <h1>Latest Articles</h1>
+
+          <p>
+            Explore the latest stories from the world of technology.
+          </p>
+        </div>
       </div>
 
       {loading ? (
-        <p>Loading latest stories...</p>
+        <p className="home-articles-message">
+          Loading articles...
+        </p>
       ) : error ? (
-        <p>Unable to load articles. Please try again later.</p>
-      ) : articles.length > 0 ? (
-        <div className="latest-grid">
-          {articles.map((post, i) => (
-            <PostCard post={post} index={i} key={post.slug} />
-          ))}
-        </div>
+        <p className="home-articles-message">
+          Unable to load articles.
+        </p>
+      ) : articles.length === 0 ? (
+        <p className="home-articles-message">
+          No published articles yet.
+        </p>
       ) : (
-        <p>No published articles yet. Check back soon.</p>
+        <>
+          <div className="home-top-layout">
+
+            {topArticles[0] && (
+              <ArticleCard
+                article={topArticles[0]}
+                size="large"
+              />
+            )}
+
+            {topArticles[1] && (
+              <ArticleCard
+                article={topArticles[1]}
+                size="large"
+              />
+            )}
+
+            {topArticles[2] && (
+              <ArticleCard
+                article={topArticles[2]}
+                size="small"
+              />
+            )}
+
+            {topArticles[3] && (
+              <ArticleCard
+                article={topArticles[3]}
+                size="small"
+              />
+            )}
+
+            <aside className="home-sidebar">
+
+              <div className="home-sidebar-block">
+                <AdSlot
+                  name="home-sidebar"
+                  height={280}
+                />
+              </div>
+
+              <div className="home-sidebar-block">
+                <h2>Explore Topics</h2>
+
+                <div className="home-sidebar-categories">
+                  {categories.map((category) => (
+                    <Link
+                      href={`/category/${category.slug}`}
+                      key={category.slug}
+                    >
+                      <span>{category.name}</span>
+                      <span>&#8594;</span>
+                    </Link>
+                  ))}
+                </div>
+
+                <Link
+                  href="/categories"
+                  className="home-sidebar-all"
+                >
+                  Browse All Categories &#8594;
+                </Link>
+              </div>
+
+            </aside>
+          </div>
+
+          {remainingArticles.length > 0 && (
+            <div className="home-remaining-grid">
+              {remainingArticles.map((article) => (
+                <ArticleCard
+                  key={article.id}
+                  article={article}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="home-show-more">
+            <Link href="/blog">
+              Show More Articles &#8594;
+            </Link>
+          </div>
+        </>
       )}
     </section>
   );

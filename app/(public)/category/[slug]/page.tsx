@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
-import PublicCategoryPage from "../../../components/PublicCategoryPage";
-import { getCategory } from "../../../lib/posts";
+import BlogCategoryFolder from "../../../components/BlogCategoryFolder";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -12,30 +9,15 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategory(slug);
-
-  if (!category) {
-    return { title: "Category not found" };
-  }
 
   return {
-    title: category.name,
-    description: `Stories about ${category.name.toLowerCase()} on TechBlogsDaily.`,
+    title: `${slug.replace(/-/g, " ")} Blogs`,
+    description: `Explore articles about ${slug.replace(/-/g, " ")} on TechBlogsDaily.`,
   };
 }
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const category = getCategory(slug);
 
-  if (!category) {
-    notFound();
-  }
-
-  return (
-    <PublicCategoryPage
-      categoryName={category.name}
-      categorySlug={category.slug}
-    />
-  );
+  return <BlogCategoryFolder slug={slug} />;
 }

@@ -7,6 +7,8 @@ import {
   serverTimestamp,
   updateDoc,
   getDocs,
+  query,
+  where,
 } from "firebase/firestore";
 
 import { db } from "./firestore";
@@ -48,6 +50,14 @@ export function subscribeToCategories(
   );
 }
 
+function createSlug(name: string) {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export async function addCategory(name: string) {
   const cleanName = name.trim();
 
@@ -55,15 +65,9 @@ export async function addCategory(name: string) {
     throw new Error("Category name cannot be empty.");
   }
 
-  const slug = cleanName
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
   return addDoc(categoriesRef, {
     name: cleanName,
-    slug,
+    slug: createSlug(cleanName),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -79,22 +83,42 @@ export async function updateCategory(
     throw new Error("Category name cannot be empty.");
   }
 
-  const slug = cleanName
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
   await updateDoc(doc(db, "categories", id), {
     name: cleanName,
-    slug,
+    slug: createSlug(cleanName),
     updatedAt: serverTimestamp(),
   });
 }
 
 export async function deleteCategory(id: string) {
+  const categorySnapshot = await getDocs(categoriesRef);
+
+  const categoryDocument = categorySnapshot.docs.find(
+    (item) => item.id === id,
+  );
+
+  if (!categoryDocument) {
+    throw new Error("Category not found.");
+  }
+
+  const categoryName = categoryDocument.data().name;
+
+  const articlesQuery = query(
+    collection(db, "articles"),
+    where("category", "==", categoryName),
+  );
+
+  const articlesSnapshot = await getDocs(articlesQuery);
+
+  if (!articlesSnapshot.empty) {
+    throw new Error(
+      "This category still contains articles. Reassign or remove those articles before deleting it.",
+    );
+  }
+
   await deleteDoc(doc(db, "categories", id));
 }
+
 export async function migrateDefaultCategories() {
   const defaultCategories = [
     "Artificial Intelligence",
@@ -112,14 +136,8 @@ export async function migrateDefaultCategories() {
     snapshot.docs.map((item) => item.data().slug),
   );
 
-  let migrated = 0;
-
   for (const name of defaultCategories) {
-    const slug = name
-      .toLowerCase()
-      .replace(/&/g, "and")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    const slug = createSlug(name);
 
     if (existingSlugs.has(slug)) continue;
 
@@ -131,8 +149,5 @@ export async function migrateDefaultCategories() {
     });
 
     existingSlugs.add(slug);
-    migrated++;
   }
-
-  return migrated;
 }

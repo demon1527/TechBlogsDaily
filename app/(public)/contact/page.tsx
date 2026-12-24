@@ -1,38 +1,116 @@
-import type { Metadata } from "next";
-import { CONTACT_EMAIL } from "../../lib/site";
-import BackButton from "../../components/BackButton";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Contact the TechBlogsDaily team for questions, corrections or story ideas.",
-};
+import { useState } from "react";
 
-export default function Contact() {
+export default function ContactPage() {
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const name = String(formData.get("name") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const title = String(formData.get("title") ?? "");
+    const category = String(formData.get("category") ?? "");
+    const message = String(formData.get("message") ?? "");
+
+    const subject = encodeURIComponent(
+      `Article Submission: ${title}`,
+    );
+
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nArticle Title: ${title}\nCategory: ${category}\n\nArticle Details:\n${message}`,
+    );
+
+    window.location.href =
+      `mailto:contact@techblogsdaily.com?subject=${subject}&body=${body}`;
+
+    setSubmitted(true);
+  }
+
   return (
-    <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">CONTACT</span>
-        <h1>Talk to the team.</h1>
-        <p>Questions, corrections, partnerships or story ideas are all welcome.</p>
+    <main className="contact-page">
+      <header className="contact-heading">
+        <span className="home-section-label">
+          GET IN TOUCH
+        </span>
+
+        <h1>Contact TechBlogsDaily</h1>
+
+        <p>
+          Want to publish your article? Send us your details.
+          Our editorial team will review your submission.
+        </p>
+      </header>
+
+      <section className="contact-form-card">
+        <h2>Submit Your Article</h2>
+
+        {submitted ? (
+          <p>
+            Your email application should now open with your submission.
+            Please send the prepared email to complete your request.
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <label>
+              Your Name
+              <input
+                name="name"
+                required
+                maxLength={100}
+                placeholder="Enter your name"
+              />
+            </label>
+
+            <label>
+              Email Address
+              <input
+                type="email"
+                name="email"
+                required
+                placeholder="Enter your email"
+              />
+            </label>
+
+            <label>
+              Article Title
+              <input
+                name="title"
+                required
+                maxLength={180}
+                placeholder="Your proposed article title"
+              />
+            </label>
+
+            <label>
+              Topic
+              <input
+                name="category"
+                required
+                placeholder="e.g. Technology, Science, Food"
+              />
+            </label>
+
+            <label>
+              Article Details
+              <textarea
+                name="message"
+                required
+                rows={8}
+                placeholder="Tell us about your article..."
+              />
+            </label>
+
+            <button type="submit">
+              Continue Submission &#8594;
+            </button>
+          </form>
+        )}
       </section>
-
-      <div className="prose page-prose">
-        <h2>Email us</h2>
-        <p>
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-        </p>
-        <p>We read every message and aim to reply within a few working days.</p>
-
-        <h2>Corrections</h2>
-        <p>
-          If you spot a mistake in a story, send us the link and what should
-          change. We will review it and update the story if needed.
-        </p>
-      </div>
     </main>
   );
 }
-
