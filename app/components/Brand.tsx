@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export default function Brand({ className = "", onClick }: { className?: string; onClick?: () => void }) {
+export default function Brand({ className = "", onClick, forceWhite = false }: { className?: string; onClick?: () => void; forceWhite?: boolean }) {
   const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
@@ -14,9 +14,13 @@ export default function Brand({ className = "", onClick }: { className?: string;
     return () => observer.disconnect();
   }, []);
 
+  const logo = forceWhite || className.includes("footer-brand") || theme !== "light"
+    ? "/branding/techblogsdaily-white-transparent.png"
+    : "/branding/techblogsdaily-dark-transparent.png";
+
   return (
     <Link href="/" className={`brand ${className}`.trim()} aria-label="TechBlogsDaily homepage" onClick={onClick}>
-      <img className="brand-logo" src={theme === "light" ? "/branding/techblogsdaily-dark-transparent.png" : "/branding/techblogsdaily-white-transparent.png"} alt="TechBlogsDaily" />
+      <img className="brand-logo" src={logo} alt="TechBlogsDaily" />
     </Link>
   );
 }
