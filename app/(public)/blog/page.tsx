@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import BlogFolders from "../../components/BlogFolders";
+import PublicBlogPage from "../../components/PublicBlogPage";
 
 export const metadata: Metadata = {
-  title: "Blogs",
-  description:
-    "Explore all TechBlogsDaily articles organized by topic.",
+  title: "All Blogs",
+  description: "Browse the latest published articles on TechBlogsDaily.",
 };
 
 export default function BlogIndex() {
-  return <BlogFolders />;
+  return <PublicBlogPage />;
 }
