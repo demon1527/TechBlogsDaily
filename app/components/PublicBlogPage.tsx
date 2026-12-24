@@ -1,125 +1,104 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import BackButton from "./BackButton";
-import PostCard from "./PostCard";
 import AdSlot from "./AdSlot";
-import Pagination from "./Pagination";
-
-import {
-  getPublishedArticles,
-  type Article,
-} from "../lib/firebase/articles";
-
-import type { Post } from "../lib/posts";
+import { getPublishedArticles, type Article } from "../lib/firebase/articles";
 
 const PAGE_SIZE = 10;
 
-function getArticleStyle(category: string): Post["style"] {
-  const value = category.toLowerCase();
-
-  if (value.includes("artificial intelligence")) return "ai";
-  if (value.includes("space")) return "space";
-
-  return "engineering";
+function dateLabel(date: Date | null) {
+  return date ? date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) : "Recently published";
 }
 
-function toPost(article: Article): Post {
-  const date =
-    article.publishedAt ??
-    article.createdAt ??
-    article.updatedAt ??
-    new Date();
-
-  const words = article.content
-    .replace(/<[^>]*>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  return {
-    slug: article.slug,
-    category: article.category,
-    title: article.title,
-    description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
-    date: date.toISOString().slice(0, 10),
-    style: getArticleStyle(article.category),
-    imageUrl: article.imageUrl,
-    body: [],
-  };
+function excerpt(article: Article) {
+  return article.description || article.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 180);
 }
 
-export default function PublicBlogPage({
-  initialPage,
-}: {
-  initialPage: number;
-}) {
-  const [posts, setPosts] = useState<Post[]>([]);
+export default function PublicBlogPage() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    async function loadArticles() {
-      try {
-        const articles = await getPublishedArticles();
-        setPosts(articles.map(toPost));
-      } catch (err) {
-        console.error("Failed to load blog articles:", err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadArticles();
+    getPublishedArticles().then(setArticles).catch((err) => {
+      console.error("Failed to load blog articles:", err);
+      setError(true);
+    }).finally(() => setLoading(false));
   }, []);
 
-  const pages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-  const current = Math.min(Math.max(initialPage, 1), pages);
-  const start = (current - 1) * PAGE_SIZE;
-  const visible = posts.slice(start, start + PAGE_SIZE);
+  const filtered = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    if (!term) return articles;
+    return articles.filter((article) =>
+      [article.title, article.description, article.category, article.content.replace(/<[^>]*>/g, " ")]
+        .some((value) => value.toLocaleLowerCase().includes(term))
+    );
+  }, [articles, query]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function changePage(next: number) {
+    setPage(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function changeSearch(value: string) {
+    setQuery(value);
+    setPage(1);
+  }
 
   return (
-    <main>
-      <section className="page-hero">
+    <main className="themed-page">
+      <section className="page-hero blog-page-hero">
         <BackButton />
         <span className="section-label">ALL STORIES</span>
-        <h1>Blogs</h1>
-        <p>Every story we have published, newest first.</p>
+        <h1>All Blogs</h1>
+        <p>Discover every story published by TechBlogsDaily.</p>
       </section>
 
-      <div className="ad-wrap">
-        <AdSlot name="blog-top" height={120} />
-      </div>
+      <div className="ad-wrap"><AdSlot name="blog-top" height={120} /></div>
 
-      <section className="latest-section list-section">
-        {loading ? (
-          <p>Loading articles...</p>
-        ) : error ? (
-          <p>Unable to load articles. Please try again later.</p>
-        ) : posts.length === 0 ? (
-          <p>No published articles yet. Check back soon.</p>
-        ) : (
-          <>
-            <div className="blog-grid">
-              {visible.map((post, i) => (
-                <PostCard
-                  post={post}
-                  index={start + i}
-                  variant="tall"
-                  key={post.slug}
-                />
-              ))}
-            </div>
+      <section className="public-blog-content">
+        <label className="blog-search">
+          <span className="sr-only">Search all articles</span>
+          <span aria-hidden="true">⌕</span>
+          <input value={query} onChange={(event) => changeSearch(event.target.value)} placeholder="Search articles, topics or keywords..." />
+          {query && <button type="button" onClick={() => changeSearch("")} aria-label="Clear search">×</button>}
+        </label>
+        <div className="blog-results-summary">
+          {query ? `${filtered.length} results for “${query}”` : `${filtered.length} published articles`}
+        </div>
 
-            <Pagination
-              current={current}
-              pages={pages}
-              basePath="/blog"
-            />
-          </>
+        {loading ? <p className="home-articles-message">Loading articles...</p>
+          : error ? <p className="home-articles-message">Unable to load articles. Please try again.</p>
+          : visible.length === 0 ? <p className="home-articles-message">No articles match that search. Try another keyword.</p>
+          : <div className="compact-blog-grid">
+            {visible.map((article) => (
+              <Link className="compact-blog-card" href={`/blog/${article.slug}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`} key={article.id}>
+                <div className="compact-blog-image">
+                  {article.imageUrl ? <img src={article.imageUrl} alt="" loading="lazy" /> : <span>TECHBLOGSDAILY</span>}
+                </div>
+                <div className="compact-blog-copy">
+                  <span className="home-article-category">{article.category}</span>
+                  <h2>{article.title}</h2>
+                  <p>{excerpt(article)}</p>
+                  <span className="compact-blog-date">{dateLabel(article.publishedAt ?? article.createdAt)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>}
+
+        {!loading && !error && pages > 1 && (
+          <nav className="blog-pagination" aria-label="Blog pages">
+            <button disabled={page === 1} onClick={() => changePage(page - 1)}>← Previous</button>
+            <span>Page {page} of {pages}</span>
+            <button disabled={page === pages} onClick={() => changePage(page + 1)}>Next →</button>
+          </nav>
         )}
       </section>
     </main>
