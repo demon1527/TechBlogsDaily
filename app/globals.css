@@ -3708,3 +3708,27 @@ body { background: var(--page-bg); color: var(--text-primary); }
  .article-comments { padding:18px; }
  .comments-heading-row { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Article sidebar should scroll naturally with the page, like the homepage sidebar. */
+.article-page-layout > .article-sidebar {
+  position: static;
+  align-self: start;
+}
+
+/* Footer credit link */
+.footer-credit {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.footer-credit a {
+  color: var(--text-primary);
+  font-weight: 800;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.footer-credit a:hover {
+  color: var(--yellow);
+}
