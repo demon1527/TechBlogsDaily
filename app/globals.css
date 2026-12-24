@@ -3629,3 +3629,82 @@ body { background: var(--page-bg); color: var(--text-primary); }
 .scroll-to-top { position:fixed; right:24px; bottom:24px; z-index:90; width:48px; height:48px; border:0; border-radius:50%; background:var(--yellow); color:#111; font-size:25px; font-weight:900; box-shadow:0 8px 28px rgba(0,0,0,.25); cursor:pointer; transition:transform .2s, opacity .2s; }
 .scroll-to-top:hover { transform:translateY(-4px); }
 @media(max-width:600px) { .scroll-to-top { right:15px; bottom:15px; width:44px; height:44px; } }
+
+
+/* Final publication layout and theme refinements */
+.footer .brand-logo { content: url("/branding/techblogsdaily-white-transparent.png"); }
+.home-article-content h2,
+.latest-card-copy h3,
+.featured-copy h3,
+.side-copy h3,
+.compact-blog-copy h2 { color: var(--text-primary); }
+.home-article-content p,
+.latest-card-copy p,
+.featured-copy p { color: var(--text-secondary); }
+.latest-card,
+.featured-main,
+.side-story { background: var(--surface); border-color: var(--border-color); color: var(--text-primary); }
+.article-category { color: var(--yellow); }
+.article-more-stories { background: var(--page-bg); color: var(--text-primary); }
+.article-more-stories .section-heading h2 { color: var(--text-primary); }
+.article-more-stories .section-heading h2 span { color: var(--yellow); }
+.home-yellow-divider { height: 2px; width: 100%; background: var(--yellow); margin: 0 0 30px; }
+.categories-top-ad { width: min(1180px,92%); margin: 25px auto 35px; }
+.categories-top-ad .ad-slot { width: 100%; min-height: 120px; margin: 0; }
+.contact-layout { max-width: 1080px; margin: 0 auto; grid-template-columns: minmax(240px,.72fr) minmax(0,1.28fr); gap: 24px; }
+.contact-details-card { position: relative; overflow: hidden; }
+.contact-panel-eyebrow { color: var(--yellow); font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
+.contact-details-card h2 { margin: 12px 0; font-size: 27px; }
+.contact-panel-intro { color: var(--text-secondary); font-size: 13px; line-height: 1.7; margin: 0 0 20px; }
+.contact-form-card { min-width: 0; padding: 26px; }
+.contact-form-card form { gap: 14px; }
+.contact-form-card textarea { min-height: 130px; }
+.contact-layout .contact-form-card h2 { font-size: 22px; }
+.article-page-layout { width: min(1240px,94%); margin: 36px auto 80px; display: grid; grid-template-columns: minmax(0,1fr) 300px; grid-template-areas: "main sidebar" "more more" "bottom bottom"; gap: 30px; align-items: start; }
+.article-main-column { grid-area: main; min-width: 0; }
+.article-page-layout > .article-sidebar { grid-area: sidebar; position: sticky; top: 105px; min-width: 0; display: grid; gap: 18px; }
+.article-sidebar-block { background: var(--surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; }
+.article-sidebar-block .ad-slot { margin: 0; width: 100%; }
+.article-sidebar-block h2 { color: var(--text-primary); font-size: 17px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 2px solid var(--yellow); }
+.article-sidebar-categories { display: grid; }
+.article-sidebar-categories a { display:flex; justify-content:space-between; padding:11px 0; color:var(--text-secondary); border-bottom:1px solid var(--border-color); font-size:13px; }
+.article-sidebar-categories a span { color:var(--yellow); }
+.article-sidebar-categories .article-sidebar-all { color:var(--yellow); border:0; font-weight:800; }
+.article-main-column .post { width: 100%; max-width: none; margin: 0; }
+.article-main-column .post-header,
+.article-main-column .post-art,
+.article-main-column .prose { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
+.article-main-column .post-header h1,
+.article-main-column .prose { color: var(--text-primary); }
+.article-comments { margin: 45px 0 0; padding: 26px; background: var(--surface); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-primary); }
+.comments-heading-row { display:flex; align-items:end; justify-content:space-between; gap:15px; margin-bottom:22px; }
+.comments-heading-row h2 { color:var(--text-primary); font-size:25px; margin:8px 0 0; }
+.comments-count { color:var(--text-muted); font-size:12px; }
+.comment-form { display:grid; gap:14px; padding-bottom:24px; border-bottom:1px solid var(--border-color); }
+.comment-form label { display:grid; gap:7px; color:var(--text-primary); font-size:12px; font-weight:700; }
+.comment-form input,.comment-form textarea { width:100%; padding:12px 14px; border:1px solid var(--border-color); border-radius:8px; background:var(--surface-secondary); color:var(--text-primary); font:inherit; }
+.comment-form textarea { resize:vertical; }
+.comment-form button { justify-self:start; padding:12px 20px; border:0; border-radius:7px; background:var(--yellow); color:#111; font-weight:800; cursor:pointer; }
+.comment-form button:disabled { opacity:.6; cursor:wait; }
+.comment-error { color:#d33; font-size:13px; margin:0; }
+.comments-empty { color:var(--text-muted); font-size:13px; }
+.comment-list { display:grid; }
+.comment-item { display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; padding:18px 0; border-bottom:1px solid var(--border-color); }
+.comment-avatar { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:var(--yellow); color:#111; font-weight:900; }
+.comment-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.comment-meta strong { color:var(--text-primary); font-size:13px; }
+.comment-meta time { color:var(--text-muted); font-size:10px; }
+.comment-item p { color:var(--text-secondary); font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; }
+.article-more-stories { grid-area:more; width:100%; margin: 15px 0 0; padding: 35px 0; }
+.article-page-layout > .ad-slot { grid-area:bottom; width:100%; }
+@media(max-width:900px) {
+ .article-page-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "sidebar" "more" "bottom"; }
+ .article-page-layout > .article-sidebar { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+ .contact-layout { grid-template-columns:1fr; }
+ .article-page-layout { width:92%; }
+ .article-page-layout > .article-sidebar { grid-template-columns:1fr; }
+ .article-comments { padding:18px; }
+ .comments-heading-row { align-items:flex-start; flex-direction:column; }
+}
