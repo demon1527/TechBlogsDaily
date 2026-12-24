@@ -52,15 +52,8 @@ export default function HomeLatestSection() {
 
   return (
     <section className="home-latest">
-      <div className="home-latest-heading">
-        <div>
-          <span className="home-section-label">TECHBLOGSDAILY</span>
-          <h1>Latest Articles</h1>
-          <p>Explore the latest stories from the world of technology.</p>
-        </div>
-      </div>
-
       <div className="home-top-ad"><AdSlot name="home-top" height={120} /></div>
+      <div className="home-yellow-divider" aria-hidden="true" />
 
       {loading ? <p className="home-articles-message">Loading articles...</p>
         : error ? <p className="home-articles-message">Unable to load articles.</p>
