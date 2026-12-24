@@ -10,6 +10,12 @@ export default function Footer() {
           <p className="footer-description">
             Exploring the ideas and innovations shaping our world.
           </p>
+          <p className="footer-credit">
+            Made with 💜 by{" "}
+            <a href="https://starrextechnologies.com" target="_blank" rel="noopener noreferrer">
+              Starrex Technologies Inc.
+            </a>
+          </p>
         </div>
 
         <div className="footer-links">
@@ -29,7 +35,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} TECHBLOGSDAILY. ALL RIGHTS RESERVED.</span>
+        <span>Copyright © {new Date().getFullYear()} TechBlogsDaily. All rights reserved.</span>
         <span>BUILT FOR THE CURIOUS. ↗</span>
       </div>
     </footer>
