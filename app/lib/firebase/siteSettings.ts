@@ -10,9 +10,9 @@ export type SiteContactSettings = {
 };
 
 export const defaultContactSettings: SiteContactSettings = {
-  email: "techpulse108@gmail.com",
+  email: "techblogsdaily@gmail.com",
   phone: "",
-  instagram: "",
+  instagram: "https://www.instagram.com/techblogsdaily?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==",
   facebook: "",
 };
 

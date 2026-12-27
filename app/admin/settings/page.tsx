@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { saveContactSettings, subscribeToContactSettings, type SiteContactSettings } from "../../lib/firebase/siteSettings";
 
-const empty: SiteContactSettings = { email: "techpulse108@gmail.com", phone: "", instagram: "", facebook: "" };
+const empty: SiteContactSettings = { email: "techblogsdaily@gmail.com", phone: "", instagram: "https://www.instagram.com/techblogsdaily?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==", facebook: "" };
 
 export default function AdminSection() {
   const [settings, setSettings] = useState<SiteContactSettings>(empty);
