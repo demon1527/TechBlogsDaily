@@ -87,7 +87,7 @@ export default function PublicBlogPage() {
                   <span className="home-article-category">{article.category}</span>
                   <h2>{article.title}</h2>
                   <p>{excerpt(article)}</p>
-                  <span className="compact-blog-date">{dateLabel(article.publishedAt ?? article.createdAt)}</span>
+                  <div className="compact-blog-meta"><span>{article.author || "TechBlogsDaily Editorial"}</span><span>{dateLabel(article.publishedAt ?? article.createdAt)}</span></div>
                 </div>
               </Link>
             ))}
