@@ -37,7 +37,7 @@ export default function ContactPage() {
           <p className="contact-panel-intro">Have a question, idea or collaboration in mind? Get in touch with us.</p>
           {settings.email && <div className="contact-detail"><strong>EMAIL</strong><a href={`mailto:${settings.email}`}>{settings.email}</a></div>}
           {settings.phone && <div className="contact-detail"><strong>PHONE</strong><a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>{settings.phone}</a></div>}
-          {settings.instagram && <div className="contact-detail"><strong>INSTAGRAM</strong><a href={settings.instagram} target="_blank" rel="noreferrer">Visit our Instagram ↗</a></div>}
+          <div className="contact-detail"><strong>INSTAGRAM</strong><a href="https://www.instagram.com/techblogsdaily/" target="_blank" rel="noreferrer">@techblogsdaily ↗</a></div>
           {settings.facebook && <div className="contact-detail"><strong>FACEBOOK</strong><a href={settings.facebook} target="_blank" rel="noreferrer">Visit our Facebook ↗</a></div>}
         </aside>
         <section className="contact-form-card">
