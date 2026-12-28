@@ -25,7 +25,7 @@ function toPost(article: Article): Post {
     slug: article.slug, category: article.category, title: article.title,
     description: article.description,
     readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
-    date: date.toISOString().slice(0, 10), style: getArticleStyle(article.category),
+    date: date.toISOString().slice(0, 10), author: article.author || "TechBlogsDaily Editorial", style: getArticleStyle(article.category),
     imageUrl: article.imageUrl, body: [],
   };
 }
