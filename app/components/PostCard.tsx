@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { symbols, type Post } from "../lib/posts";
+import { formatDate, symbols, type Post } from "../lib/posts";
 
 export default function PostCard({
   post,
@@ -42,7 +42,7 @@ export default function PostCard({
           <p>{post.description}</p>
 
           <div className="article-meta">
-            <span>TECHBLOGSDAILY</span>
+            <span>{post.author || "TechBlogsDaily Editorial"} · {formatDate(post.date)}</span>
             <span>{post.readTime.toUpperCase()}</span>
           </div>
         </div>
