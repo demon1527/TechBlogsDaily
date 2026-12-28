@@ -3759,3 +3759,21 @@ body { background: var(--page-bg); color: var(--text-primary); }
 :root[data-theme="light"] .page-prose strong {
   color: var(--text-primary);
 }
+
+
+/* Make every link on the About, Privacy and Terms pages readable in light mode.
+   This includes inline email/contact links and the About page topic chips. */
+:root[data-theme="light"] .page-prose a,
+:root[data-theme="light"] .page-prose a.inline-link,
+:root[data-theme="light"] .page-prose .topic-chips a {
+  color: #171717 !important;
+}
+
+:root[data-theme="light"] .page-prose .topic-chips a {
+  background: #eeeeee;
+  border-color: #d8d8d8;
+}
+
+:root[data-theme="light"] .page-prose a:hover {
+  color: #8a6800 !important;
+}
