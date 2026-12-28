@@ -33,7 +33,7 @@ export default function NewArticlePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [category, setCategory] = useState("");
-  const [author, setAuthor] = useState("Admin");
+  const [author, setAuthor] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -107,6 +107,11 @@ const [previewContent, setPreviewContent] = useState("");
 
     if (!description.trim()) {
       setError("Please enter an article description.");
+      return;
+    }
+
+    if (!author.trim()) {
+      setError("Please enter the author name before saving or publishing.");
       return;
     }
 
@@ -351,7 +356,7 @@ const [previewContent, setPreviewContent] = useState("");
                 style={inputStyle}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                placeholder="Author name"
+                placeholder="Enter the writer’s name"
               />
             </div>
 
