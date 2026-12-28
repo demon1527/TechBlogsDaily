@@ -99,6 +99,37 @@ service cloud.firestore {
         && isText(request.resource.data.facebook, 0, 500);
       allow delete: if isAdmin();
     }
+    
+    match /subscribers/{subscriberId} {
+      // Public visitors may only add a consented address. The email itself is
+      // the document ID, preventing duplicate sign-ups for the same address.
+      allow create: if request.resource.data.keys().hasOnly([
+          'email', 'status', 'consent', 'createdAt'
+        ])
+        && subscriberId == request.resource.data.email
+        && isText(request.resource.data.email, 6, 254)
+        && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+ {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys()
+             .hasOnly(['name', 'slug', 'createdAt', 'updatedAt'])
+        && isText(request.resource.data.name, 1, 100)
+        && isSlug(request.resource.data.slug);
+
+      allow delete: if isAdmin();
+    }
+  }
+}
+)
+        && request.resource.data.status == 'active'
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
 
     match /categories/{categoryId} {
       allow read: if true;
