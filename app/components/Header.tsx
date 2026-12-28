@@ -16,7 +16,7 @@ const links = [
 const moreLinks = [
   { href: "/about", label: "About Us" },
   { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/terms-and-conditions", label: "Terms & Conditions" },
+  { href: "/terms-conditions", label: "Terms & Conditions" },
   { href: "/admin", label: "Admin Login" },
 ];
 

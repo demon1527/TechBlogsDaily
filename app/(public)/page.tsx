@@ -10,7 +10,7 @@ function Newsletter() {
         <h2>
           Stay ahead of
           <br />
-          what's <span>next.</span>
+          what's next.
         </h2>
 
         <p>
