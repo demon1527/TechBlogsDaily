@@ -133,6 +133,7 @@ export default function BlogCategoryFolder({
                       <h2>{article.title}</h2>
 
                       <p>{article.description}</p>
+                      <div className="home-article-meta"><span>{article.author || "TechBlogsDaily Editorial"} · {article.publishedAt?.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) ?? "Recently published"}</span></div>
                     </div>
                   </Link>
                 </article>
