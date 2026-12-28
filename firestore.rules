@@ -4,7 +4,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Keep the UID list in step with app/lib/firebase/admin.ts (a test checks this).
+    // Keep the UID list in step with app/lib/firebase/admin.ts.
     function isAdmin() {
       return request.auth != null && (
         request.auth.token.get('admin', false) == true ||
@@ -29,9 +29,7 @@ service cloud.firestore {
       return [
         'title', 'slug', 'description', 'content', 'category', 'imageUrl',
         'featured', 'featuredAt', 'status', 'author', 'createdAt', 'updatedAt',
-        'publishedAt', 'scheduledAt',
-        // written by the sample-article migration
-        'legacy', 'readTime', 'style'
+        'publishedAt', 'scheduledAt', 'legacy', 'readTime', 'style'
       ];
     }
 
@@ -50,14 +48,12 @@ service cloud.firestore {
         && (d.status != 'scheduled' || d.scheduledAt is timestamp);
     }
 
-    // Empty, HTTPS, or a path on this site.
     function validImageUrl(url) {
       return isText(url, 0, 2000)
         && (url == '' || url.matches('https://[^ ]+|/[^/ ][^ ]*'));
     }
 
     match /articles/{articleId} {
-      // Public queries must filter on status == 'published'.
       allow read: if isAdmin() || resource.data.status == 'published';
 
       allow create: if isAdmin()
@@ -65,24 +61,20 @@ service cloud.firestore {
         && validArticle(request.resource.data)
         && validImageUrl(request.resource.data.imageUrl);
 
-      // Only changed keys are restricted, so older documents stay editable.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(articleFields())
-        && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['createdAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(articleFields())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt'])
         && validArticle(request.resource.data)
-        && (!request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['imageUrl'])
-            || validImageUrl(request.resource.data.imageUrl));
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['imageUrl'])
+          || validImageUrl(request.resource.data.imageUrl));
 
       allow delete: if isAdmin();
     }
 
     match /articles/{articleId}/comments/{commentId} {
-      allow read: if get(/databases/$(database)/documents/articles/$(articleId)).data.status == "published" || isAdmin();
-      allow create: if get(/databases/$(database)/documents/articles/$(articleId)).data.status == "published"
-        && request.resource.data.keys().hasOnly(["name", "text", "createdAt"])
+      allow read: if get(/databases/$(database)/documents/articles/$(articleId)).data.status == 'published' || isAdmin();
+      allow create: if get(/databases/$(database)/documents/articles/$(articleId)).data.status == 'published'
+        && request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
         && isText(request.resource.data.name, 1, 60)
         && isText(request.resource.data.text, 1, 2000)
         && request.resource.data.createdAt == request.time;
@@ -90,55 +82,39 @@ service cloud.firestore {
     }
 
     match /siteSettings/{settingId} {
-      allow read: if settingId == "public";
-      allow create, update: if isAdmin() && settingId == "public"
-        && request.resource.data.keys().hasOnly(["email", "phone", "instagram", "facebook", "updatedAt"])
+      allow read: if settingId == 'public';
+      allow create, update: if isAdmin() && settingId == 'public'
+        && request.resource.data.keys().hasOnly(['email', 'phone', 'instagram', 'facebook', 'updatedAt'])
         && isText(request.resource.data.email, 3, 254)
         && isText(request.resource.data.phone, 0, 40)
         && isText(request.resource.data.instagram, 0, 500)
         && isText(request.resource.data.facebook, 0, 500);
       allow delete: if isAdmin();
     }
-    
+
     match /subscribers/{subscriberId} {
-      // Public visitors may only add a consented address. The email itself is
-      // the document ID, preventing duplicate sign-ups for the same address.
+      // Public visitors can add only an opted-in email. Using the normalized
+      // email as the document ID prevents duplicate records.
       allow create: if request.resource.data.keys().hasOnly([
           'email', 'status', 'consent', 'createdAt'
         ])
         && subscriberId == request.resource.data.email
         && isText(request.resource.data.email, 6, 254)
-        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+ {
-      allow read: if true;
-
-      allow create, update: if isAdmin()
-        && request.resource.data.keys()
-             .hasOnly(['name', 'slug', 'createdAt', 'updatedAt'])
-        && isText(request.resource.data.name, 1, 100)
-        && isSlug(request.resource.data.slug);
-
-      allow delete: if isAdmin();
-    }
-  }
-}
-)
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
         && request.resource.data.status == 'active'
         && request.resource.data.consent == true
         && request.resource.data.createdAt == request.time;
 
+      // Subscriber addresses are private; only admins can view or remove them.
       allow read, update, delete: if isAdmin();
     }
 
-
     match /categories/{categoryId} {
       allow read: if true;
-
       allow create, update: if isAdmin()
-        && request.resource.data.keys()
-             .hasOnly(['name', 'slug', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'slug', 'createdAt', 'updatedAt'])
         && isText(request.resource.data.name, 1, 100)
         && isSlug(request.resource.data.slug);
-
       allow delete: if isAdmin();
     }
   }
