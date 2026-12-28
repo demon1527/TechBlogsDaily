@@ -3750,3 +3750,12 @@ body { background: var(--page-bg); color: var(--text-primary); }
   color: #fff;
   opacity: 0.8;
 }
+
+/* Legal and information pages must remain readable in both themes. */
+:root[data-theme="light"] .page-prose,
+:root[data-theme="light"] .page-prose p,
+:root[data-theme="light"] .page-prose li,
+:root[data-theme="light"] .page-prose h2,
+:root[data-theme="light"] .page-prose strong {
+  color: var(--text-primary);
+}
