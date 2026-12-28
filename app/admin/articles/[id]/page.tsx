@@ -60,7 +60,7 @@ export default function EditArticlePage() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
-  const [author, setAuthor] = useState("Admin");
+  const [author, setAuthor] = useState("");
   const [status, setStatus] = useState<ArticleStatus>("draft");
   const [scheduledAt, setScheduledAt] = useState("");
 
@@ -81,7 +81,7 @@ export default function EditArticlePage() {
         setDescription(found.description);
         setImageUrl(found.imageUrl);
         setCategory(found.category);
-        setAuthor(found.author);
+        setAuthor(found.author ?? "");
         setStatus(found.status);
         setScheduledAt(toLocalDateTime(found.scheduledAt));
 
@@ -144,6 +144,11 @@ export default function EditArticlePage() {
 
     if (!description.trim()) {
       setError("Please enter an article description.");
+      return;
+    }
+
+    if (!author.trim()) {
+      setError("Please enter the author name before saving or publishing.");
       return;
     }
 
@@ -439,6 +444,7 @@ export default function EditArticlePage() {
                 style={inputStyle}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                placeholder="Enter the writer’s name"
               />
             </div>
 
