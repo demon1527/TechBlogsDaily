@@ -10,9 +10,9 @@ export type SiteContactSettings = {
 };
 
 export const defaultContactSettings: SiteContactSettings = {
-  email: "techblogsdaily@gmail.com",
+  email: "tblogsdaily@gmail.com",
   phone: "",
-  instagram: "https://www.instagram.com/techblogsdaily?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==",
+  instagram: "https://www.instagram.com/techblogsdaily/",
   facebook: "",
 };
 
@@ -25,7 +25,7 @@ export function subscribeToContactSettings(
   return onSnapshot(settingsRef, (snapshot) => {
     const data = snapshot.exists() ? snapshot.data() : {};
     onData({
-      email: typeof data.email === "string" ? data.email : defaultContactSettings.email,
+      email: data.email === "techpulse108@gmail.com" || typeof data.email !== "string" ? defaultContactSettings.email : data.email,
       phone: typeof data.phone === "string" ? data.phone : "",
       instagram: typeof data.instagram === "string" ? data.instagram : "",
       facebook: typeof data.facebook === "string" ? data.facebook : "",
