@@ -28,7 +28,7 @@ function ArticleCard({ article, size = "normal" }: { article: Article; size?: "l
           <span className="home-article-category">{article.category}</span>
           <h2>{article.title}</h2>
           <p>{article.description}</p>
-          <div className="home-article-meta"><span>{formatDate(date)}</span><span>{getReadTime(article.content)}</span></div>
+          <div className="home-article-meta"><span>{article.author || "TechBlogsDaily Editorial"} · {formatDate(date)}</span><span>{getReadTime(article.content)}</span></div>
         </div>
       </Link>
     </article>
