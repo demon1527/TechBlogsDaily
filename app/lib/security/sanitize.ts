@@ -1,4 +1,4 @@
-import DOMPurify from "dompurify";
+import createDOMPurify from "dompurify";
 
 const ALLOWED_TAGS = [
   "p", "br", "div", "span", "hr",
@@ -10,7 +10,8 @@ const ALLOWED_TAGS = [
 ];
 
 const ALLOWED_ATTR = [
-  "href", "title", "src", "alt", "width", "height", "colspan", "rowspan",
+  "href", "title", "src", "alt", "width", "height",
+  "colspan", "rowspan",
 ];
 
 function isSafeArticleUri(value: string, attribute: string): boolean {
@@ -36,29 +37,40 @@ function isSafeArticleUri(value: string, attribute: string): boolean {
     return true;
   }
 
-  // Ordinary relative paths are allowed; any explicit non-web scheme is not.
   return !/^[a-z][a-z0-9+.-]*:/i.test(uri);
 }
 
-// DOMPurify intentionally permits data: images by default. Apply an
-// attribute-specific check so SVG/data images and protocol-relative resources
-// are rejected as well, without blocking normal HTTPS images or article links.
-DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
-  if (
-    (data.attrName === "href" || data.attrName === "src") &&
-    !isSafeArticleUri(data.attrValue, data.attrName)
-  ) {
-    data.keepAttr = false;
-  }
-});
+// Initialize DOMPurify only in an actual browser environment.
+let purifier: ReturnType<typeof createDOMPurify> | null = null;
 
-/**
- * Allowlist sanitizer for article HTML. Run it on everything that reaches
- * innerHTML or dangerouslySetInnerHTML. It needs a DOM: without one it returns
- * an empty string rather than passing unchecked HTML through.
- */
+function getPurifier() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  if (!purifier) {
+    purifier = createDOMPurify(window);
+
+    purifier.addHook("uponSanitizeAttribute", (_node, data) => {
+      if (
+        (data.attrName === "href" || data.attrName === "src") &&
+        !isSafeArticleUri(data.attrValue, data.attrName)
+      ) {
+        data.keepAttr = false;
+      }
+    });
+  }
+
+  return purifier;
+}
+
 export function sanitizeArticleHtml(html: string): string {
-  if (!DOMPurify.isSupported) return "";
+  const DOMPurify = getPurifier();
+
+  // Fail closed when no browser DOM is available.
+  if (!DOMPurify || !DOMPurify.isSupported) {
+    return "";
+  }
 
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
@@ -68,4 +80,4 @@ export function sanitizeArticleHtml(html: string): string {
     ALLOWED_URI_REGEXP:
       /^(?:(?:https?:\/\/|mailto:)[^\s]+|\/(?!\/)[^\s]*|#[^\s]*|[a-z0-9._~-]+(?:\/[^\s]*)?(?:\?[^\s]*)?(?:#[^\s]*)?)$/i,
   });
-}
+} 
