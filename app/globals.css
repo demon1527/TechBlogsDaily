@@ -2338,10 +2338,26 @@ body {
 }
 
 .newsletter-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   margin: 8px 0 0;
   color: var(--muted, #8a8a8a);
   font-size: 11px;
   line-height: 1.5;
+  cursor: pointer;
+}
+
+.newsletter-consent input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 15px;
+  min-width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--yellow);
+  background: transparent;
 }
 
 .newsletter-form button:disabled {
