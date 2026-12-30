@@ -76,7 +76,7 @@ export default function NewsletterForm() {
         aria-describedby={errorMessage ? "newsletter-error" : "newsletter-consent"}
         disabled={status === "loading"}
       />
-      <label className="newsletter-consent">
+      <label id="newsletter-consent" className="newsletter-consent">
         <input
           type="checkbox"
           checked={consent}
