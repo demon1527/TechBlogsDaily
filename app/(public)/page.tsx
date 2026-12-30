@@ -46,58 +46,26 @@ function Hero() {
         </div>
       </div>
 
-      <div className="hero-visual">
-        <div className="visual-top">
-          <span>THE NEXT FRONTIER</span>
-          <span>01 / 03</span>
-        </div>
+      <div className="hero-stage" aria-hidden="true">
+        <span className="stage-glow" />
 
-        <div className="visual-orbit orbit-one" />
-        <div className="visual-orbit orbit-two" />
+        <span className="orbit orbit-outer">
+          <span className="orbit-ring" />
+          <span className="orbit-dot" />
+        </span>
 
-        <div className="logo-stage" aria-hidden="true">
-          <svg className="ring-text" viewBox="0 0 300 300">
-            <defs>
-              <path
-                id="ring-path"
-                d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"
-              />
-            </defs>
-            <text>
-              <textPath
-                href="#ring-path"
-                textLength="800"
-                lengthAdjust="spacing"
-              >
-                TECHBLOGSDAILY &#8226; TECHNOLOGY &#8226; SCIENCE
-                &#8226; INNOVATION &#8226; THE FUTURE &#8226;
-              </textPath>
-            </text>
-          </svg>
+        <span className="orbit orbit-inner">
+          <span className="orbit-ring" />
+          <span className="orbit-dot" />
+        </span>
 
-          <span className="orbit-track track-one" />
-          <span className="orbit-track track-two" />
-
-          <img
-            className="hero-logo"
-            src="/branding/tbd-icon-transparent.png"
-            alt=""
-            width={512}
-            height={512}
-          />
-        </div>
-
-        <div className="visual-caption">
-          <div>
-            <span className="caption-label">THE WORLD OF TOMORROW</span>
-            <h2>
-              Beyond
-              <br />
-              Imagination.
-            </h2>
-          </div>
-          <span className="visual-arrow">&#8599;</span>
-        </div>
+        <img
+          className="stage-logo"
+          src="/branding/tbd-icon-transparent.png"
+          alt=""
+          width={512}
+          height={512}
+        />
       </div>
     </section>
   );
@@ -111,7 +79,7 @@ function Newsletter() {
         <h2>
           Stay ahead of
           <br />
-          what's <span>next.</span>
+          what's next.
         </h2>
         <p>
           The latest discoveries, ideas and technology stories.
