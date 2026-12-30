@@ -15,8 +15,13 @@ export default function Brand({
       onClick={onClick}
     >
       <img
-        className="brand-logo"
+        className="brand-logo brand-logo-on-dark"
         src="/branding/techblogsdaily-white-transparent.png"
+        alt="TechBlogsDaily"
+      />
+      <img
+        className="brand-logo brand-logo-on-light"
+        src="/branding/techblogsdaily-dark-transparent.png"
         alt="TechBlogsDaily"
       />
     </Link>

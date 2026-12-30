@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,6 +8,8 @@ import {
   type ArticleInput,
 } from "../../../lib/firebase/articles";
 import { sanitizeArticleHtml } from "../../../lib/security/sanitize";
+import { subscribeToAuthors, type Author } from "../../../lib/firebase/authors";
+import { subscribeToMediaItems, type MediaItem } from "../../../lib/firebase/media";
 import {
   isSafeImageUrl,
   normalizeLinkUrl,
@@ -41,12 +43,29 @@ export default function NewArticlePage() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
-  const [author, setAuthor] = useState("Admin");
+  const [author, setAuthor] = useState("");
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [scheduledAt, setScheduledAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
 const [previewContent, setPreviewContent] = useState("");
+
+  useEffect(() => {
+    const unsubscribeAuthors = subscribeToAuthors(
+      setAuthors,
+      (error) => console.error("Author suggestions failed to load:", error),
+    );
+    const unsubscribeMedia = subscribeToMediaItems(
+      setMediaItems,
+      (error) => console.error("Media suggestions failed to load:", error),
+    );
+    return () => {
+      unsubscribeAuthors();
+      unsubscribeMedia();
+    };
+  }, []);
 
   function updateTitle(value: string) {
     setTitle(value);
@@ -99,6 +118,11 @@ const [previewContent, setPreviewContent] = useState("");
 
     if (!description.trim()) {
       setError("Please enter an article description.");
+      return;
+    }
+
+    if (!author.trim()) {
+      setError("Please enter the author name before saving or publishing.");
       return;
     }
 
@@ -344,7 +368,13 @@ const [previewContent, setPreviewContent] = useState("");
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Author name"
+                list="article-author-suggestions"
               />
+              <datalist id="article-author-suggestions">
+                {authors.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "18px" }}>
@@ -354,7 +384,13 @@ const [previewContent, setPreviewContent] = useState("");
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://..."
+                list="article-media-suggestions"
               />
+              <datalist id="article-media-suggestions">
+                {mediaItems.map((item) => (
+                  <option key={item.id} value={item.url} label={item.title} />
+                ))}
+              </datalist>
             </div>
 
             <div style={{ marginBottom: "20px" }}>
@@ -365,6 +401,9 @@ const [previewContent, setPreviewContent] = useState("");
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
+              <p style={{ fontSize: "12px", color: "#777", lineHeight: 1.5, marginTop: "7px" }}>
+                Entered in your local timezone. Automatic publishing runs every five minutes (UTC).
+              </p>
             </div>
 
             {error && (

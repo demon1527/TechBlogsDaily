@@ -1,24 +1,32 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../lib/site";
 import Link from "next/link";
-import BackButton from "../../components/BackButton";
-import { categories } from "../../lib/posts";
-import { CONTACT_EMAIL } from "../../lib/site";
+import PageHero from "../../components/PageHero";
+import ContactEmail from "../../components/ContactEmail";
+import TopicChips from "../../components/TopicChips";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
     "TechBlogsDaily is a professional platform for tech and science news, written to be reliable, insightful and easy to read.",
+  alternates: { canonical: SITE_URL + "/about" },
+  openGraph: {
+    title: "About Us | TechBlogsDaily",
+    description: "TechBlogsDaily is a professional platform for tech and science news, written to be reliable, insightful and easy to read.",
+    url: SITE_URL + "/about",
+    type: "website",
+  },
 };
 
 export default function About() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">ABOUT US</span>
-        <h1>Welcome to TechBlogsDaily</h1>
-        <p>Tech and science news you can rely on.</p>
-      </section>
+      <PageHero
+        eyebrow="ABOUT US"
+        title="Welcome to TechBlogsDaily"
+        description="Tech and science news you can rely on."
+        adName="about-hero"
+      />
 
       <div className="prose page-prose">
         <p>
@@ -41,21 +49,13 @@ export default function About() {
         </p>
 
         <h2>What we cover</h2>
-        <div className="topic-chips">
-          {categories.map((c) => (
-            <Link href={`/category/${c.slug}`} key={c.slug}>
-              {c.name}
-            </Link>
-          ))}
-        </div>
+        <TopicChips />
 
         <h2>Get in touch</h2>
         <p>
           For any inquiries or further information, please feel free to contact
           us by email at{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           , or visit our <Link className="inline-link" href="/contact">contact page</Link>.
         </p>
 

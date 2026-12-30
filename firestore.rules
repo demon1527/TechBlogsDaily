@@ -25,6 +25,11 @@ service cloud.firestore {
       return value is string && value.size() >= min && value.size() <= max;
     }
 
+    function isOptionalHttpsUrl(value) {
+      return isText(value, 0, 2000)
+        && (value == '' || value.matches('https://.*'));
+    }
+
     function articleFields() {
       return [
         'title', 'slug', 'description', 'content', 'category', 'imageUrl',
@@ -89,6 +94,227 @@ service cloud.firestore {
         && isSlug(request.resource.data.slug);
 
       allow delete: if isAdmin();
+    }
+
+
+
+
+
+
+
+    match /articleSubmissions/{submissionId} {
+      // Visitors may submit an application but cannot read or alter submissions.
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'title', 'category', 'content', 'status',
+          'originalityConfirmed', 'consent', 'source', 'submittedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isText(request.resource.data.email, 5, 254)
+        && request.resource.data.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.title, 1, 150)
+        && isText(request.resource.data.category, 1, 120)
+        && isText(request.resource.data.content, 100, 15000)
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.originalityConfirmed == true
+        && request.resource.data.consent == true
+        && request.resource.data.source == 'website'
+        && request.resource.data.submittedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && request.resource.data.status in [
+          'pending_review', 'approved', 'rejected',
+          'payment_pending', 'paid', 'published'
+        ]
+        && isText(request.resource.data.adminNotes, 0, 2000)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /siteSettings/{settingsId} {
+      allow read: if settingsId == 'public';
+
+      allow create: if isAdmin()
+        && settingsId == 'public'
+        && request.resource.data.keys().hasOnly([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.contactEmail, 5, 254)
+        && request.resource.data.contactEmail.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.footerTagline, 1, 160)
+        && request.resource.data.newsletterEnabled is bool
+        && request.resource.data.adsEnabled is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && settingsId == 'public'
+        && request.resource.data.keys().hasOnly([
+          'contactEmail', 'footerTagline', 'newsletterEnabled',
+          'adsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.contactEmail, 5, 254)
+        && request.resource.data.contactEmail.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.footerTagline, 1, 160)
+        && request.resource.data.newsletterEnabled is bool
+        && request.resource.data.adsEnabled is bool
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /adPlacements/{placementId} {
+      // AdSense publisher and slot IDs are public configuration, not secrets.
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && isSlug(placementId)
+        && request.resource.data.keys().hasOnly([
+          'label', 'enabled', 'clientId', 'slotId', 'format',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.label, 1, 100)
+        && request.resource.data.enabled is bool
+        && isText(request.resource.data.clientId, 0, 40)
+        && (request.resource.data.clientId == ''
+          || request.resource.data.clientId.matches('ca-pub-[0-9]{16}'))
+        && isText(request.resource.data.slotId, 0, 30)
+        && (request.resource.data.slotId == ''
+          || request.resource.data.slotId.matches('[0-9]+'))
+        && request.resource.data.format in [
+          'auto', 'horizontal', 'rectangle', 'vertical'
+        ]
+        && (!request.resource.data.enabled
+          || (request.resource.data.clientId.matches('ca-pub-[0-9]{16}')
+            && request.resource.data.slotId.matches('[0-9]+')))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'label', 'enabled', 'clientId', 'slotId', 'format',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.label, 1, 100)
+        && request.resource.data.enabled is bool
+        && isText(request.resource.data.clientId, 0, 40)
+        && (request.resource.data.clientId == ''
+          || request.resource.data.clientId.matches('ca-pub-[0-9]{16}'))
+        && isText(request.resource.data.slotId, 0, 30)
+        && (request.resource.data.slotId == ''
+          || request.resource.data.slotId.matches('[0-9]+'))
+        && request.resource.data.format in [
+          'auto', 'horizontal', 'rectangle', 'vertical'
+        ]
+        && (!request.resource.data.enabled
+          || (request.resource.data.clientId.matches('ca-pub-[0-9]{16}')
+            && request.resource.data.slotId.matches('[0-9]+')))
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'title', 'url', 'altText', 'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.title, 1, 120)
+        && isText(request.resource.data.url, 9, 2000)
+        && request.resource.data.url.matches('https://.*')
+        && isText(request.resource.data.altText, 0, 200)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /authors/{authorId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isSlug(request.resource.data.slug)
+        && isText(request.resource.data.bio, 0, 1000)
+        && isOptionalHttpsUrl(request.resource.data.avatarUrl)
+        && isOptionalHttpsUrl(request.resource.data.websiteUrl)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'slug', 'bio', 'avatarUrl', 'websiteUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && isText(request.resource.data.name, 1, 120)
+        && isSlug(request.resource.data.slug)
+        && isText(request.resource.data.bio, 0, 1000)
+        && isOptionalHttpsUrl(request.resource.data.avatarUrl)
+        && isOptionalHttpsUrl(request.resource.data.websiteUrl)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /newsletterSubscribers/{subscriberId} {
+      // Subscriber email addresses are private to administrators.
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'email', 'emailHash', 'status', 'consent', 'source', 'createdAt'
+        ])
+        && isText(request.resource.data.email, 5, 254)
+        && request.resource.data.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && isText(request.resource.data.emailHash, 64, 64)
+        && request.resource.data.emailHash.matches('[a-f0-9]{64}')
+        && request.resource.data.emailHash == subscriberId
+        && request.resource.data.status == 'active'
+        && request.resource.data.consent == true
+        && request.resource.data.source == 'website'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['active', 'unsubscribed']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /adminActivity/{activityId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['text', 'createdAt'])
+        && isText(request.resource.data.text, 1, 240)
+        && request.resource.data.createdAt == request.time;
+
+      // Activity entries are append-only audit records.
+      allow update, delete: if false;
     }
   }
 }

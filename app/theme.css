@@ -1,0 +1,424 @@
+/* =====================================================================
+   TechBlogsDaily - light / dark theme
+
+   Dark is the original design and is defined in globals.css (unchanged).
+   This file adds:
+   1. shared theme variables (dark values = the original look)
+   2. the theme toggle button and the per-theme logo
+   3. every light-mode override, all under :root[data-theme="light"]
+
+   Public site only. The admin area has its own styles (admin.css).
+   ===================================================================== */
+
+/* ---------- 1. Variables ---------- */
+
+:root {
+  --page-bg: #000000;
+  --surface: #0d0d0d;
+  --surface-secondary: #171717;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #777777;
+  --border-color: #262626;
+  /* Yellow used as small text. Brighter yellow on dark, darker gold on light. */
+  --accent-text: var(--yellow);
+}
+
+:root[data-theme="light"] {
+  --page-bg: #f7f7f7;
+  --surface: #ffffff;
+  --surface-secondary: #eeeeee;
+  --text-primary: #171717;
+  --text-secondary: #444444;
+  --text-muted: #777777;
+  --border-color: #e3e3e3;
+  --accent-text: #8a6400;
+  color-scheme: light;
+}
+
+/* ---------- 2. Toggle + logo ---------- */
+
+/* globals.css animates only <body> on theme change, which makes the page lag
+   behind everything else. Switch instantly instead. */
+body {
+  transition: none;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  transform: none;
+}
+
+.theme-toggle .icon-moon {
+  display: none;
+}
+
+/* Sun in dark mode, moon in light mode. */
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-toggle .icon-moon {
+  display: block;
+}
+
+.theme-toggle-mobile {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .theme-toggle-mobile {
+    display: inline-grid;
+    width: 42px;
+    height: 42px;
+    margin: 0 8px 0 auto;
+  }
+}
+
+/* One logo per theme: white wordmark on dark, dark wordmark on light. */
+.brand-logo-on-light {
+  display: none;
+}
+
+:root[data-theme="light"] .brand-logo-on-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .brand-logo-on-light {
+  display: block;
+}
+
+/* ---------- 3. Light mode ---------- */
+
+:root[data-theme="light"] body {
+  background: var(--page-bg);
+  color: var(--text-primary);
+}
+
+/* Focus rings: yellow is invisible on light surfaces */
+:root[data-theme="light"] :focus-visible {
+  outline-color: #171717;
+}
+
+/* ----- Header (frosted glass) ----- */
+
+:root[data-theme="light"] .site-header {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="light"] .main-nav a:hover,
+:root[data-theme="light"] .main-nav a.active {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+:root[data-theme="light"] .topics-toggle {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .topics-toggle:hover,
+:root[data-theme="light"] .topics-toggle.active {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="light"] .theme-toggle {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .theme-toggle:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .header-button:hover,
+:root[data-theme="light"] .primary-button:hover {
+  background: #171717;
+  color: #fff;
+}
+
+:root[data-theme="light"] .topics-menu {
+  border-color: var(--border-color);
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+}
+
+:root[data-theme="light"] .topics-menu a:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme="light"] .topics-menu a em {
+  background: rgba(255, 196, 0, 0.28);
+  color: #6b4e00;
+}
+
+:root[data-theme="light"] .topics-menu .topics-all:hover {
+  background: #171717;
+  color: #fff;
+}
+
+:root[data-theme="light"] .topics-menu-label,
+:root[data-theme="light"] .nav-topics-label {
+  color: var(--accent-text);
+}
+
+/* Phone menu panel */
+@media (max-width: 650px) {
+  :root[data-theme="light"] .main-nav {
+    border-color: var(--border-color);
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+  }
+
+  :root[data-theme="light"] .nav-topics {
+    border-top-color: var(--border-color);
+  }
+
+  :root[data-theme="light"] .nav-topics a {
+    color: var(--text-secondary);
+  }
+
+  :root[data-theme="light"] .nav-topics a span {
+    color: var(--accent-text);
+  }
+}
+
+/* ----- Homepage hero ----- */
+
+:root[data-theme="light"] .hero {
+  background: radial-gradient(
+      900px 520px at 78% 45%,
+      rgba(255, 196, 0, 0.2),
+      transparent 62%
+    ),
+    var(--page-bg);
+}
+
+:root[data-theme="light"] .hero-description {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .hero-bottom {
+  color: var(--text-muted);
+}
+
+/* Logo stage: deeper gold rings so they read on a light page */
+:root[data-theme="light"] {
+  --ring: #d99a00;
+  --ring-faint: rgba(217, 154, 0, 0.3);
+  --stage-glow: rgba(255, 196, 0, 0.38);
+}
+
+:root[data-theme="light"] .stage-logo {
+  box-shadow: 0 0 0 3px var(--yellow), 0 22px 50px rgba(0, 0, 0, 0.25),
+    0 0 46px var(--stage-glow);
+}
+
+/* Large coloured words: a deeper gold so they stay readable on light */
+:root[data-theme="light"] .hero h1 span,
+:root[data-theme="light"] .section-heading h2 span {
+  color: #b07f00;
+}
+
+/* ----- Sections and page headers ----- */
+
+:root[data-theme="light"] .latest-section,
+:root[data-theme="light"] .list-section {
+  background: var(--page-bg);
+}
+
+:root[data-theme="light"] .page-hero {
+  background: var(--page-bg);
+  border-bottom-color: var(--border-color);
+}
+
+:root[data-theme="light"] .page-hero p,
+:root[data-theme="light"] .post-description {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .category-bar {
+  border-bottom-color: var(--border-color);
+}
+
+:root[data-theme="light"] .category-list a,
+:root[data-theme="light"] .empty-state .category-list a {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .category-list a:hover {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .category-list a span,
+:root[data-theme="light"] .empty-state .category-list a span {
+  color: var(--accent-text);
+}
+
+:root[data-theme="light"] .empty-state {
+  color: var(--text-secondary);
+}
+
+/* ----- Cards ----- */
+
+:root[data-theme="light"] .latest-card,
+:root[data-theme="light"] .side-story,
+:root[data-theme="light"] .featured-main,
+:root[data-theme="light"] .featured-extra-card,
+:root[data-theme="light"] .topic-card {
+  background: var(--surface);
+  border-color: var(--border-color);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="light"] .topic-card:hover {
+  background: #fffbe8;
+  border-color: var(--yellow);
+}
+
+:root[data-theme="light"] .featured-copy p,
+:root[data-theme="light"] .latest-card-copy p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .article-meta {
+  border-top-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+:root[data-theme="light"] .article-time,
+:root[data-theme="light"] .topic-count {
+  color: var(--text-muted);
+}
+
+:root[data-theme="light"] .article-category,
+:root[data-theme="light"] .topic-arrow {
+  color: var(--accent-text);
+}
+
+/* Cover images: neutral placeholder while loading */
+:root[data-theme="light"] .card-featured-image,
+:root[data-theme="light"] .post-featured-image {
+  background-color: var(--surface-secondary);
+}
+
+:root[data-theme="light"] .post-featured,
+:root[data-theme="light"] .post-art {
+  border-color: var(--border-color);
+}
+
+/* ----- Article pages ----- */
+
+:root[data-theme="light"] .post-meta {
+  border-top-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+:root[data-theme="light"] .prose {
+  color: #2a2a2a;
+}
+
+:root[data-theme="light"] .prose h2,
+:root[data-theme="light"] .prose h3 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .inline-link {
+  color: var(--text-primary);
+}
+
+/* ----- Buttons, pagination, chips ----- */
+
+:root[data-theme="light"] .back-button,
+:root[data-theme="light"] .page-num,
+:root[data-theme="light"] .page-step,
+:root[data-theme="light"] .topic-chips a {
+  background: var(--surface);
+  border-color: #d9d9d9;
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .back-button:hover,
+:root[data-theme="light"] a.page-num:hover,
+:root[data-theme="light"] a.page-step:hover,
+:root[data-theme="light"] .topic-chips a:hover,
+:root[data-theme="light"] .page-num.current {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #111;
+}
+
+/* ----- Ads ----- */
+
+:root[data-theme="light"] .ad-slot {
+  background: var(--surface-secondary);
+  border-color: #cfcfcf;
+  color: #8a8a8a;
+}
+
+/* ----- Footer ----- */
+
+:root[data-theme="light"] .footer {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-top-color: var(--border-color);
+}
+
+:root[data-theme="light"] .footer-description {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .footer-links a {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .footer-links a:hover {
+  color: var(--accent-text);
+}
+
+:root[data-theme="light"] .footer-links span {
+  color: var(--accent-text);
+}
+
+:root[data-theme="light"] .footer-bottom {
+  border-top-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+/* Small featured cards */
+:root[data-theme="light"] .featured-extra-copy p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .featured-extra-copy .article-time {
+  color: var(--text-muted);
+}
+
+/* Article cards: the picture and dark fade look the same in both themes, only the frame changes */
+:root[data-theme="light"] .latest-card.ov-card {
+  border-color: var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+}

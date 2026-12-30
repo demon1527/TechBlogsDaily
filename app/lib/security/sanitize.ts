@@ -1,4 +1,4 @@
-import DOMPurify from "dompurify";
+import createDOMPurify from "dompurify";
 
 const ALLOWED_TAGS = [
   "p", "br", "div", "span", "hr",
@@ -10,24 +10,74 @@ const ALLOWED_TAGS = [
 ];
 
 const ALLOWED_ATTR = [
-  "href", "title", "src", "alt", "width", "height", "colspan", "rowspan",
+  "href", "title", "src", "alt", "width", "height",
+  "colspan", "rowspan",
 ];
 
-/**
- * Allowlist sanitizer for article HTML. Run it on everything that reaches
- * innerHTML or dangerouslySetInnerHTML. It needs a DOM: without one it returns
- * an empty string rather than passing unchecked HTML through.
- */
+function isSafeArticleUri(value: string, attribute: string): boolean {
+  const uri = value.trim();
+
+  if (!uri || /[\u0000-\u0020\\]/.test(uri) || uri.startsWith("//")) {
+    return false;
+  }
+
+  if (attribute === "href" && /^mailto:[^\s]+$/i.test(uri)) {
+    return true;
+  }
+
+  if (/^https:\/\/[^\s]+$/i.test(uri)) {
+    return true;
+  }
+
+  if (attribute === "href" && /^http:\/\/[^\s]+$/i.test(uri)) {
+    return true;
+  }
+
+  if (uri.startsWith("/") || uri.startsWith("#")) {
+    return true;
+  }
+
+  return !/^[a-z][a-z0-9+.-]*:/i.test(uri);
+}
+
+// Initialize DOMPurify only in an actual browser environment.
+let purifier: ReturnType<typeof createDOMPurify> | null = null;
+
+function getPurifier() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  if (!purifier) {
+    purifier = createDOMPurify(window);
+
+    purifier.addHook("uponSanitizeAttribute", (_node, data) => {
+      if (
+        (data.attrName === "href" || data.attrName === "src") &&
+        !isSafeArticleUri(data.attrValue, data.attrName)
+      ) {
+        data.keepAttr = false;
+      }
+    });
+  }
+
+  return purifier;
+}
+
 export function sanitizeArticleHtml(html: string): string {
-  if (!DOMPurify.isSupported) return "";
+  const DOMPurify = getPurifier();
+
+  // Fail closed when no browser DOM is available.
+  if (!DOMPurify || !DOMPurify.isSupported) {
+    return "";
+  }
 
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
-    // http(s), mailto and relative URLs. DOMPurify also permits data: on <img>.
     ALLOWED_URI_REGEXP:
-      /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i,
+      /^(?:(?:https?:\/\/|mailto:)[^\s]+|\/(?!\/)[^\s]*|#[^\s]*|[a-z0-9._~-]+(?:\/[^\s]*)?(?:\?[^\s]*)?(?:#[^\s]*)?)$/i,
   });
-}
+} 

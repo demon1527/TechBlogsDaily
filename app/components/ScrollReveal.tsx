@@ -6,6 +6,15 @@ import { usePathname } from "next/navigation";
 // Elements that fade in as they scroll into view. Ad slots are left out on purpose.
 const SELECTOR = [
   ".latest-card",
+  ".home-article-card",
+  ".compact-blog-card",
+  ".blog-folder-card",
+  ".featured-article-grid .home-article-card",
+  ".article-sidebar-block",
+  ".article-comments",
+  ".comment-item",
+  ".contact-details-card",
+  ".contact-form-card",
   ".featured-main",
   ".side-story",
   ".topic-card",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { CONTACT_EMAIL } from "../../lib/site";
-import BackButton from "../../components/BackButton";
+import ContactEmail from "../../components/ContactEmail";
+import PageHero from "../../components/PageHero";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 export default function PrivacyPolicy() {
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">LEGAL</span>
-        <h1>Privacy Policy</h1>
-        <p>Last updated: December 21, 2026</p>
-      </section>
+      <PageHero
+        eyebrow="LEGAL"
+        title="Privacy Policy"
+        description="Last updated: December 24, 2026"
+        adName="privacy-hero"
+      />
 
       <div className="prose page-prose">
         <p>
@@ -32,6 +32,27 @@ export default function PrivacyPolicy() {
           also receive the email address you provide.
         </p>
 
+        <h2>Newsletter subscriptions</h2>
+        <p>
+          If you subscribe, we store the email address you provide and the date
+          you joined so we can maintain the subscriber list and prevent duplicate
+          signups. Subscriber records are not publicly accessible. Newsletter
+          campaign delivery is not currently connected to an email provider.
+          You can request that we unsubscribe or delete your address by emailing
+          us at the contact address below.
+        </p>
+
+        <h2>Article submission applications</h2>
+        <p>
+          If you apply to publish an article, we store the name and email address
+          you provide, the article title, selected topic, submitted text and
+          submission time. Administrators can access these applications to
+          review the content and contact you about editorial feedback and
+          possible publishing terms. Submitting an application does not
+          automatically publish your article. The form does not collect payment
+          card or banking details.
+        </p>
+
         <h2>How we use information</h2>
         <p>
           We use this information to run and secure the site, understand which
@@ -41,8 +62,8 @@ export default function PrivacyPolicy() {
 
         <h2>Cookies and advertising</h2>
         <p>
-          We use cookies to make the site work and to measure traffic. We also
-          show ads from Google AdSense. Google, as a third-party vendor, uses
+          We use cookies to make the site work and to measure traffic. When advertising
+          placements are enabled, we may show ads from Google AdSense. Google, as a third-party vendor, uses
           cookies to serve ads on our site. Google's use of advertising cookies
           enables it and its partners to serve ads based on your visits to our
           site and other sites on the internet.
@@ -87,9 +108,7 @@ export default function PrivacyPolicy() {
         <h2>Contact</h2>
         <p>
           Questions about this policy? Email{" "}
-          <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+          <ContactEmail />
           .
         </p>
       </div>
