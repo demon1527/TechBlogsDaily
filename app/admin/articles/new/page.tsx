@@ -43,7 +43,7 @@ export default function NewArticlePage() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("Technology");
-  const [author, setAuthor] = useState("Admin");
+  const [author, setAuthor] = useState("");
   const [authors, setAuthors] = useState<Author[]>([]);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [scheduledAt, setScheduledAt] = useState("");
@@ -118,6 +118,11 @@ const [previewContent, setPreviewContent] = useState("");
 
     if (!description.trim()) {
       setError("Please enter an article description.");
+      return;
+    }
+
+    if (!author.trim()) {
+      setError("Please enter the author name before saving or publishing.");
       return;
     }
 
