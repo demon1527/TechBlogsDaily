@@ -88,6 +88,28 @@ export default function AdminNewsletterPage() {
     }
   }
 
+  function exportCsv() {
+    const rows = [
+      ["Email", "Status", "Subscribed"],
+      ...visibleSubscribers.map((subscriber) => [
+        subscriber.email,
+        subscriber.status,
+        subscriber.createdAt?.toISOString() ?? "",
+      ]),
+    ];
+    const csv = rows
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","))
+      .join("\\r\\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "techblogsdaily-subscribers.csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   const activeCount = subscribers.filter(
     (subscriber) => subscriber.status === "active",
   ).length;
@@ -100,6 +122,9 @@ export default function AdminNewsletterPage() {
           <h1>Newsletter</h1>
           <p>Manage people who have subscribed to TechBlogsDaily updates.</p>
         </div>
+        <button type="button" className="tp-post-new-button" onClick={exportCsv} disabled={visibleSubscribers.length === 0}>
+          Export CSV <span aria-hidden="true">↓</span>
+        </button>
       </header>
 
       <section className="tp-admin-card tp-admin-recent">
