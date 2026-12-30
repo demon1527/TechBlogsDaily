@@ -9,7 +9,6 @@ import Pagination from "./Pagination";
 
 import {
   getPublishedArticles,
-  type Article,
 } from "../lib/firebase/articles";
 
 import type { Post } from "../lib/posts";
@@ -49,16 +48,20 @@ export default function PublicBlogPage({
 
   return (
     <main>
-      <section className="page-hero">
-        <BackButton />
-        <span className="section-label">ALL STORIES</span>
-        <h1>Blogs</h1>
-        <p>Every story we have published, newest first.</p>
-      </section>
+      <section className="page-hero blog-hero">
+        <div className="blog-hero-layout">
+          <div className="blog-hero-copy">
+            <BackButton />
+            <span className="section-label">ALL STORIES</span>
+            <h1>Blogs</h1>
+            <p>Every story we have published, newest first.</p>
+          </div>
 
-      <div className="ad-wrap">
-        <AdSlot name="blog-top" height={120} />
-      </div>
+          <div className="blog-hero-ad">
+            <AdSlot name="blog-top" height={180} />
+          </div>
+        </div>
+      </section>
 
       <section className="latest-section list-section">
         {loading ? (

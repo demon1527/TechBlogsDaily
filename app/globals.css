@@ -2600,6 +2600,7 @@ body {
   letter-spacing: -0.5px;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 
@@ -2611,6 +2612,7 @@ body {
   font-size: 14px;
   line-height: 1.6;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
@@ -2618,6 +2620,8 @@ body {
 .ov-card.feature p {
   font-size: 15px;
   -webkit-line-clamp: 3;
+    line-clamp: 3;
+
 }
 
 .ov-card.tall h3 {
@@ -2627,6 +2631,7 @@ body {
 .ov-card.feature h3 {
   font-size: 34px;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 
 .ov-meta {
@@ -2754,5 +2759,547 @@ main > .ad-wrap:last-child {
 @media (min-width: 651px) and (max-width: 950px) {
   .latest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Mobile More navigation */
+.mobile-more-links {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .mobile-more-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .mobile-more-label {
+    padding: 4px 16px 8px;
+    color: var(--yellow);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+
+  .mobile-more-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    color: #e5e5e5;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+
+  .mobile-more-links a:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .mobile-more-links a span {
+    color: var(--yellow);
+  }
+}
+/* Newsletter layout repair */
+.newsletter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+}
+
+.newsletter > div:first-child {
+  flex: 0 1 38%;
+  min-width: 260px;
+}
+
+.newsletter-form {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "email button"
+    "consent consent"
+    "message message";
+  align-items: center;
+  gap: 14px;
+}
+
+.newsletter-form > input[type="email"] {
+  grid-area: email;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.newsletter-consent {
+  grid-area: consent;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.newsletter-consent input {
+  flex: 0 0 auto;
+  min-width: auto;
+  margin-top: 3px;
+}
+
+.newsletter-form .newsletter-button {
+  grid-area: button;
+  white-space: nowrap;
+}
+
+.newsletter-form .form-error,
+.newsletter-form .form-message {
+  grid-area: message;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .newsletter {
+    gap: 30px;
+  }
+
+  .newsletter > div:first-child {
+    flex-basis: 32%;
+    min-width: 220px;
+  }
+}
+
+@media (max-width: 650px) {
+  .newsletter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 25px;
+  }
+
+  .newsletter > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .newsletter-form {
+    width: 100%;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "email"
+      "consent"
+      "button"
+      "message";
+  }
+
+  .newsletter-form .newsletter-button {
+    width: 100%;
+  }
+}
+/* =====================================
+   TECHBLOGSDAILY CONTACT PAGE
+===================================== */
+
+.contact-page {
+  width: min(1180px, 88%);
+  margin: 0 auto;
+  padding: 75px 0 100px;
+}
+
+.contact-heading {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.contact-heading h1 {
+  margin: 16px 0;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -2.5px;
+  color: var(--text-primary);
+}
+
+.contact-heading p {
+  max-width: 620px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.contact-details-card,
+.contact-form-card {
+  padding: 38px;
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.contact-details-card {
+  background: #111;
+  color: #fff;
+  border-color: #292929;
+}
+
+.contact-panel-eyebrow {
+  color: var(--yellow);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.contact-details-card h2,
+.contact-form-card h2 {
+  margin: 18px 0;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.contact-panel-intro {
+  margin-bottom: 35px;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.contact-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 19px 0;
+  border-top: 1px solid #303030;
+}
+
+.contact-detail strong {
+  color: var(--yellow);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.contact-detail a {
+  width: fit-content;
+  color: #fff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+
+.contact-detail a:hover {
+  color: var(--yellow);
+}
+
+.contact-form-card h2 {
+  margin-top: 0;
+  margin-bottom: 28px;
+  color: var(--text-primary);
+}
+
+.contact-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contact-form-card form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.contact-form-card input,
+.contact-form-card textarea {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.contact-form-card input:focus,
+.contact-form-card textarea:focus {
+  border-color: var(--yellow);
+}
+
+.contact-form-card input::placeholder,
+.contact-form-card textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.contact-form-card textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.contact-form-card button {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #111;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.contact-form-card button:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.contact-form-card > p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+@media (max-width: 800px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-details-card,
+  .contact-form-card {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 650px) {
+  .contact-page {
+    width: 90%;
+    padding: 50px 0 70px;
+  }
+
+  .contact-heading {
+    margin-bottom: 30px;
+  }
+
+  .contact-heading h1 {
+    font-size: 40px;
+  }
+
+  .contact-details-card,
+  .contact-form-card {
+    padding: 24px;
+    border-radius: 17px;
+  }
+
+  .contact-form-card button {
+    width: 100%;
+  }
+}
+/* Contact page - cleaner contact details layout */
+
+.contact-details-card {
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text-primary);
+}
+
+.contact-details-card h2 {
+  color: var(--text-primary);
+  font-size: 36px;
+  margin: 16px 0;
+}
+
+.contact-panel-intro {
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+
+.contact-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 19px 20px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.contact-detail:hover {
+  border-color: var(--yellow);
+  transform: translateY(-2px);
+}
+
+.contact-detail strong {
+  color: var(--yellow);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.contact-detail a {
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.contact-detail a:hover {
+  color: var(--yellow);
+}
+/* ==========================================
+   COMPACT BLOG CARDS
+========================================== */
+
+.blog-grid {
+  gap: 22px;
+}
+
+.blog-grid .latest-card.ov-card.tall {
+  height: 390px;
+  border-radius: 17px;
+}
+
+.blog-grid .ov-copy {
+  padding: 20px 22px;
+  gap: 8px;
+}
+
+.blog-grid .ov-card.tall h3 {
+  font-size: 22px;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.blog-grid .ov-card.tall p {
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.blog-grid .ov-meta {
+  padding-top: 9px;
+  font-size: 11px;
+}
+
+.blog-grid .ov-arrow {
+  width: 34px;
+  height: 34px;
+}
+
+/* ==========================================
+   BLOG HEADING + ADVERTISEMENT
+========================================== */
+
+.blog-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+  align-items: center;
+  gap: 45px;
+  width: 100%;
+}
+
+.blog-hero-copy {
+  min-width: 0;
+}
+
+.blog-hero-ad,
+.categories-hero-ad {
+  width: 100%;
+  min-width: 0;
+}
+
+.blog-hero-ad .ad-slot,
+.categories-hero-ad .ad-slot {
+  width: 100%;
+  height: 180px;
+  min-height: 150px;
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* ==========================================
+   CATEGORIES HEADING + ADVERTISEMENT
+========================================== */
+
+.categories-hero-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+  gap: 45px;
+  align-items: center;
+}
+
+.categories-hero-ad .ad-slot {
+  width: 100%;
+  height: 180px;
+  min-height: 150px;
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 950px) {
+  .blog-hero-layout,
+  .categories-hero-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .blog-hero-ad,
+  .categories-hero-ad {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 800px) {
+  .blog-grid .latest-card.ov-card.tall {
+    height: 380px;
+  }
+}
+
+@media (max-width: 650px) {
+  .blog-grid {
+    gap: 18px;
+  }
+
+  .blog-grid .latest-card.ov-card.tall {
+    height: 360px;
+  }
+
+  .blog-grid .ov-copy {
+    padding: 19px;
+  }
+
+  .blog-hero-layout,
+  .categories-hero-layout {
+    gap: 24px;
+  }
+
+  .blog-hero-ad .ad-slot,
+  .categories-hero-ad .ad-slot {
+    height: 150px;
+    min-height: 130px;
   }
 }
