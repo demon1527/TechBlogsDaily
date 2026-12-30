@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./theme.css";
 import { SITE_URL } from "./lib/site";
 
 // Set NEXT_PUBLIC_ADSENSE_CLIENT (e.g. ca-pub-1234567890123456) once AdSense
