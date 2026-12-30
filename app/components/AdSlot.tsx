@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  subscribeToAdPlacement,
-  type AdPlacement,
-} from "../lib/firebase/ads";
+import type { AdPlacement } from "../lib/firebase/ads";
 import { useSiteSettings } from "./SiteSettingsProvider";
 
 declare global {
@@ -13,13 +10,7 @@ declare global {
   }
 }
 
-export default function AdSlot({
-  name,
-  height = 250,
-}: {
-  name: string;
-  height?: number;
-}) {
+export default function AdSlot({ name, height = 250 }: { name: string; height?: number }) {
   const { adsEnabled } = useSiteSettings();
   const [placement, setPlacement] = useState<AdPlacement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,6 +18,9 @@ export default function AdSlot({
   const pushedKey = useRef<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
     if (!adsEnabled) {
       setPlacement(null);
       setLoading(false);
@@ -36,42 +30,51 @@ export default function AdSlot({
     }
 
     setLoading(true);
+    void import("../lib/firebase/ads")
+      .then(({ subscribeToAdPlacement }) => {
+        if (!active) return;
+        unsubscribe = subscribeToAdPlacement(
+          name,
+          (item) => {
+            if (!active) return;
+            setPlacement(item);
+            setLoading(false);
+            setAdError(false);
+          },
+          (error) => {
+            if (!active) return;
+            console.error("Ad placement failed to load:", name, error);
+            setPlacement(null);
+            setLoading(false);
+            setAdError(true);
+          },
+        );
+      })
+      .catch((error) => {
+        console.error("Failed to initialize ad placement:", name, error);
+        if (active) {
+          setPlacement(null);
+          setLoading(false);
+          setAdError(true);
+        }
+      });
 
-    const unsubscribe = subscribeToAdPlacement(
-      name,
-      (item) => {
-        setPlacement(item);
-        setLoading(false);
-        setAdError(false);
-      },
-      (error) => {
-        console.error("Ad placement failed to load:", name, error);
-        setPlacement(null);
-        setLoading(false);
-        setAdError(true);
-      },
-    );
-
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, [name, adsEnabled]);
 
   useEffect(() => {
-    if (
-      !placement?.enabled ||
-      !placement.clientId ||
-      !placement.slotId
-    ) {
+    if (!placement?.enabled || !placement.clientId || !placement.slotId) {
       pushedKey.current = null;
       return;
     }
 
-    const placementKey =
-      placement.clientId + ":" + placement.slotId + ":" + placement.format;
-
+    const placementKey = placement.clientId + ":" + placement.slotId + ":" + placement.format;
     if (pushedKey.current === placementKey) return;
 
-    const scriptSelector =
-      'script[data-adsense-client="' + placement.clientId + '"]';
+    const scriptSelector = 'script[data-adsense-client="' + placement.clientId + '"]';
     let script = document.querySelector<HTMLScriptElement>(scriptSelector);
 
     if (!script) {
@@ -79,10 +82,7 @@ export default function AdSlot({
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset.adsenseClient = placement.clientId;
-      script.src =
-        "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-        encodeURIComponent(placement.clientId);
-
+      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(placement.clientId);
       script.onerror = () => setAdError(true);
       document.head.appendChild(script);
     }
@@ -97,16 +97,10 @@ export default function AdSlot({
     }
   }, [placement]);
 
-  const configured =
-    adsEnabled && placement?.enabled && placement.clientId && placement.slotId;
+  const configured = adsEnabled && placement?.enabled && placement.clientId && placement.slotId;
 
   return (
-    <aside
-      className="ad-slot"
-      data-ad-placement={name}
-      style={{ minHeight: height }}
-      aria-label="Advertisement"
-    >
+    <aside className="ad-slot" data-ad-placement={name} style={{ minHeight: height }} aria-label="Advertisement">
       {configured && !adError ? (
         <ins
           className="adsbygoogle"
@@ -123,12 +117,12 @@ export default function AdSlot({
             {!adsEnabled
               ? "Advertisements are disabled"
               : loading
-              ? "Loading placement..."
-              : adError
-                ? "Advertisement is temporarily unavailable"
-                : placement
-                ? "Placement disabled by administrator"
-                : "Ad placement not configured"}
+                ? "Loading placement..."
+                : adError
+                  ? "Advertisement is temporarily unavailable"
+                  : placement
+                    ? "Placement disabled by administrator"
+                    : "Ad placement not configured"}
           </small>
         </>
       )}

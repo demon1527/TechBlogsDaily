@@ -1,44 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import PageHero from "./PageHero";
 import PostCard from "./PostCard";
 import Pagination from "./Pagination";
-
-import {
-  getPublishedArticlesPage,
-  type Article,
-  type ArticleCursor,
-  type PublishedArticlePage,
-} from "../lib/firebase/articles";
-
+import type { Article, ArticleCursor, PublishedArticlePage } from "../lib/firebase/articles";
 import type { Post } from "../lib/posts";
 
 const PAGE_SIZE = 10;
 
 function getArticleStyle(category: string): Post["style"] {
   const value = category.toLowerCase();
-
   if (value.includes("artificial intelligence")) return "ai";
   if (value.includes("space")) return "space";
-
   return "engineering";
 }
 
 function toPost(article: Article): Post {
-  const date =
-    article.publishedAt ??
-    article.createdAt ??
-    article.updatedAt ??
-    new Date();
-
-  const words = article.content
-    .replace(/<[^>]*>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
+  const date = article.publishedAt ?? article.createdAt ?? article.updatedAt ?? new Date();
+  const words = article.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean);
   return {
     slug: article.slug,
     category: article.category,
@@ -52,11 +32,7 @@ function toPost(article: Article): Post {
   };
 }
 
-function cursorHref(
-  direction: "after" | "before",
-  cursor: ArticleCursor,
-  page: number,
-) {
+function cursorHref(direction: "after" | "before", cursor: ArticleCursor, page: number) {
   const params = new URLSearchParams();
   params.set("page", String(page));
   params.set(direction + "Time", String(cursor.publishedAt));
@@ -83,14 +59,13 @@ export default function PublicBlogPage({
     async function loadArticles() {
       setLoading(true);
       setError(false);
-
       try {
+        const { getPublishedArticlesPage } = await import("../lib/firebase/articles");
         const result = await getPublishedArticlesPage({
           pageSize: PAGE_SIZE,
           after: afterCursor,
           before: beforeCursor,
         });
-
         if (active) setPageData(result);
       } catch (err) {
         console.error("Failed to load blog articles:", err);
@@ -100,42 +75,26 @@ export default function PublicBlogPage({
       }
     }
 
-    loadArticles();
-
-    return () => {
-      active = false;
-    };
-  }, [
-    afterCursor?.publishedAt,
-    afterCursor?.id,
-    beforeCursor?.publishedAt,
-    beforeCursor?.id,
-  ]);
+    void loadArticles();
+    return () => { active = false; };
+  }, [afterCursor?.publishedAt, afterCursor?.id, beforeCursor?.publishedAt, beforeCursor?.id]);
 
   const current = Math.max(1, initialPage);
   const posts = pageData?.articles.map(toPost) ?? [];
-  const previousHref =
-    current > 1
-      ? current === 2
-        ? "/blog"
-        : pageData?.firstCursor
-          ? cursorHref("before", pageData.firstCursor, current - 1)
-          : undefined
-      : undefined;
-  const nextHref =
-    pageData?.hasNext && pageData.lastCursor
-      ? cursorHref("after", pageData.lastCursor, current + 1)
-      : undefined;
+  const previousHref = current > 1
+    ? current === 2
+      ? "/blog"
+      : pageData?.firstCursor
+        ? cursorHref("before", pageData.firstCursor, current - 1)
+        : undefined
+    : undefined;
+  const nextHref = pageData?.hasNext && pageData.lastCursor
+    ? cursorHref("after", pageData.lastCursor, current + 1)
+    : undefined;
 
   return (
     <main>
-      <PageHero
-        eyebrow="ALL STORIES"
-        title="Blogs"
-        description="Every story we have published, newest first."
-        adName="blog-top"
-      />
-
+      <PageHero eyebrow="ALL STORIES" title="Blogs" description="Every story we have published, newest first." adName="blog-top" />
       <section className="latest-section list-section">
         {loading ? (
           <p>Loading articles...</p>
@@ -147,20 +106,10 @@ export default function PublicBlogPage({
           <>
             <div className="blog-grid">
               {posts.map((post, index) => (
-                <PostCard
-                  post={post}
-                  index={(current - 1) * PAGE_SIZE + index}
-                  variant="tall"
-                  key={post.slug}
-                />
+                <PostCard post={post} index={(current - 1) * PAGE_SIZE + index} variant="tall" key={post.slug} />
               ))}
             </div>
-
-            <Pagination
-              current={current}
-              previousHref={previousHref}
-              nextHref={nextHref}
-            />
+            <Pagination current={current} previousHref={previousHref} nextHref={nextHref} />
           </>
         )}
       </section>
