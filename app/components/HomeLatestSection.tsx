@@ -37,6 +37,7 @@ function toPost(article: Article): Post {
     date: date.toISOString().slice(0, 10),
     style: getArticleStyle(article.category),
     imageUrl: article.imageUrl,
+    author: article.author,
     body: [],
   };
 }
