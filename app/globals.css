@@ -1154,7 +1154,7 @@ input:focus-visible {
   gap: 10px;
 }
 
-.newsletter-form input {
+.newsletter-form input[type="email"] {
   min-width: 250px;
   padding: 16px 18px;
   border: 2px solid var(--black);
