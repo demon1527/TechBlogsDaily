@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import BackButton from "./BackButton";
 import PostCard from "./PostCard";
+import { articleToPost } from "../lib/article-post";
 
 import {
   getPublishedArticles,
@@ -15,41 +16,6 @@ import {
   categories,
   type Post,
 } from "../lib/posts";
-
-function getArticleStyle(category: string): Post["style"] {
-  const value = category.toLowerCase();
-
-  if (value.includes("artificial intelligence")) return "ai";
-  if (value.includes("space")) return "space";
-
-  return "engineering";
-}
-
-function toPost(article: Article): Post {
-  const date =
-    article.publishedAt ??
-    article.createdAt ??
-    article.updatedAt ??
-    new Date();
-
-  const words = article.content
-    .replace(/<[^>]*>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  return {
-    slug: article.slug,
-    category: article.category,
-    title: article.title,
-    description: article.description,
-    readTime: `${Math.max(1, Math.ceil(words.length / 200))} min read`,
-    date: date.toISOString().slice(0, 10),
-    style: getArticleStyle(article.category),
-    imageUrl: article.imageUrl,
-    body: [],
-  };
-}
 
 export default function PublicCategoryPage({
   categoryName,
@@ -73,7 +39,7 @@ export default function PublicCategoryPage({
               article.category.trim().toLowerCase() ===
               categoryName.trim().toLowerCase()
           )
-          .map(toPost);
+          .map(articleToPost);
 
         setPosts(matchingArticles);
       } catch (err) {

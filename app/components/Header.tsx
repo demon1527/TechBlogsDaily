@@ -5,66 +5,59 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Brand from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import { categories, getPostsByCategory } from "../lib/posts";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/blog", label: "Blogs" },
-  { href: "/categories", label: "Categories" },
-  { href: "/featured", label: "Featured" },
+  { href: "/", label: "Home", match: ["/"] },
+  { href: "/blog", label: "Blogs", match: ["/blog"] },
+  { href: "/categories", label: "Categories", match: ["/categories", "/category"] },
+  { href: "/featured", label: "Featured", match: ["/featured"] },
 ];
 
-const moreLinks = [
-  { href: "/about", label: "About Us" },
-  { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/terms-conditions", label: "Terms & Conditions" },
-  { href: "/admin", label: "Admin Login" },
-];
+function isActive(pathname: string, match: string[]) {
+  return match.some((m) =>
+    m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(m + "/"),
+  );
+}
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false); // mobile menu
+  const [topicsOpen, setTopicsOpen] = useState(false); // desktop topics stack
+  const topicsRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
+  // Close everything after navigating to another page.
   useEffect(() => {
-    setMobileOpen(false);
-    setMoreOpen(false);
+    setOpen(false);
+    setTopicsOpen(false);
   }, [pathname]);
 
+  // Close on Escape, and close the topics stack when clicking outside it.
   useEffect(() => {
-    if (!moreOpen) return;
-
-    const handleClick = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node)
-      ) {
-        setMoreOpen(false);
+    if (!open && !topicsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setTopicsOpen(false);
       }
     };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMoreOpen(false);
-        setMobileOpen(false);
+    const onDown = (e: MouseEvent) => {
+      if (topicsRef.current && !topicsRef.current.contains(e.target as Node)) {
+        setTopicsOpen(false);
       }
     };
-
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleEscape);
-
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
     return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
     };
-  }, [moreOpen]);
+  }, [open, topicsOpen]);
 
   return (
     <>
       <div className="announcement">
         <span>TECHNOLOGY. SCIENCE. INNOVATION.</span>
-
         <Link href="/blog" className="announcement-right">
           EXPLORE WHAT'S NEXT &#8599;
         </Link>
@@ -75,79 +68,84 @@ export default function Header() {
 
         <nav
           id="main-nav"
-          className={`main-nav${mobileOpen ? " open" : ""}`}
+          className={`main-nav${open ? " open" : ""}`}
           aria-label="Main navigation"
         >
-          {links.map((link) => (
+          {links.map((l) => (
             <Link
-              key={link.href}
-              href={link.href}
-              className={
-                pathname === link.href ||
-                (link.href !== "/" && pathname.startsWith(link.href + "/"))
-                  ? "active"
-                  : undefined
-              }
+              key={l.label}
+              href={l.href}
+              aria-current={pathname === l.href ? "page" : undefined}
+              className={isActive(pathname, l.match) ? "active" : undefined}
             >
-              {link.label}
+              {l.label}
             </Link>
           ))}
 
-          <div className="mobile-more-links">
-            <span>MORE</span>
-
-            {moreLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                {link.label}
+          {/* Topics stack inside the phone menu */}
+          <div className="nav-topics">
+            <span className="nav-topics-label">TOPICS</span>
+            {categories.map((c) => (
+              <Link key={c.slug} href={`/category/${c.slug}`}>
+                {c.name} <span aria-hidden="true">&#8599;</span>
               </Link>
             ))}
           </div>
         </nav>
 
         <div className="header-actions">
-          <ThemeToggle />
+  <ThemeToggle />
 
-          <div className="topics-wrap" ref={menuRef}>
+  <div className="topics-wrap" ref={topicsRef}>
             <button
               type="button"
-              className={`topics-toggle${moreOpen ? " active" : ""}`}
-              aria-expanded={moreOpen}
-              onClick={() => setMoreOpen((value) => !value)}
+              className={`topics-toggle${topicsOpen ? " active" : ""}`}
+              aria-expanded={topicsOpen}
+              aria-controls="topics-menu"
+              onClick={() => setTopicsOpen((v) => !v)}
             >
               <span className="burger" aria-hidden="true">
                 <i />
                 <i />
                 <i />
               </span>
-              More
+              Topics
             </button>
 
-            {moreOpen && (
-              <div className="topics-menu">
-                <span className="topics-menu-label">MORE</span>
-
-                {moreLinks.map((link) => (
-                  <Link key={link.href} href={link.href}>
-                    <span>{link.label}</span>
-                    <span>&#8599;</span>
-                  </Link>
-                ))}
+            {topicsOpen && (
+              <div id="topics-menu" className="topics-menu">
+                <span className="topics-menu-label">EXPLORE TOPICS</span>
+                {categories.map((c) => {
+                  const count = getPostsByCategory(c.name).length;
+                  return (
+                    <Link key={c.slug} href={`/category/${c.slug}`}>
+                      <span>{c.name}</span>
+                      <em>{count}</em>
+                    </Link>
+                  );
+                })}
+                <Link href="/categories" className="topics-all">
+                  View all topics <span aria-hidden="true">&#8599;</span>
+                </Link>
               </div>
             )}
           </div>
 
-          <Link href="/contact" className="header-button">
-            Contact <span>&#8599;</span>
+          <Link href="/blog" className="header-button">
+            Explore Stories <span aria-hidden="true">&#8599;</span>
           </Link>
         </div>
 
+        {/* Phone: the actions group above is hidden, so the toggle gets its own spot. */}
+        <ThemeToggle className="theme-toggle-mobile" />
+
         <button
           type="button"
-          className={`menu-toggle${mobileOpen ? " active" : ""}`}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
+          className={`menu-toggle${open ? " active" : ""}`}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
           aria-controls="main-nav"
-          onClick={() => setMobileOpen((value) => !value)}
+          onClick={() => setOpen((v) => !v)}
         >
           <span />
           <span />
@@ -157,3 +155,5 @@ export default function Header() {
     </>
   );
 }
+
+

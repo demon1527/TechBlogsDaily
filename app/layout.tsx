@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./theme.css";
 
 // Set NEXT_PUBLIC_ADSENSE_CLIENT (e.g. ca-pub-1234567890123456) once AdSense
 // gives the client a publisher ID. Nothing loads until then.

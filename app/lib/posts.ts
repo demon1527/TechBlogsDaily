@@ -8,10 +8,10 @@ export type Post = {
   description: string;
   readTime: string;
   date: string; // ISO date
-  author?: string;
   style: "ai" | "space" | "engineering";
   featured?: boolean;
   imageUrl?: string;
+  author?: string;
   body: string[];
 };
 
