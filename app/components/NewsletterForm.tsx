@@ -8,6 +8,7 @@ type FormStatus = "idle" | "loading" | "error" | "duplicate" | "done";
 export default function NewsletterForm() {
   const { newsletterEnabled } = useSiteSettings();
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -16,9 +17,14 @@ export default function NewsletterForm() {
     setErrorMessage("");
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
       setStatus("error");
       setErrorMessage("Enter a valid email address, like you@example.com.");
+      return;
+    }
+    if (!consent) {
+      setStatus("error");
+      setErrorMessage("Please agree to receive newsletter updates.");
       return;
     }
 
@@ -27,6 +33,8 @@ export default function NewsletterForm() {
       const { subscribeToNewsletter } = await import("../lib/firebase/newsletter");
       await subscribeToNewsletter(normalizedEmail);
       setStatus("done");
+      setEmail("");
+      setConsent(false);
     } catch (error) {
       console.error("Newsletter signup failed:", error);
       const code = (error as { code?: string })?.code;
@@ -68,12 +76,18 @@ export default function NewsletterForm() {
         aria-describedby={errorMessage ? "newsletter-error" : "newsletter-consent"}
         disabled={status === "loading"}
       />
+      <label className="newsletter-consent">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(event) => setConsent(event.target.checked)}
+          disabled={status === "loading"}
+        />
+        <span>I agree to receive occasional TechBlogsDaily updates. I can unsubscribe anytime.</span>
+      </label>
       <button type="submit" className="newsletter-button" disabled={status === "loading"}>
         {status === "loading" ? "SAVING..." : "SUBSCRIBE"} <span aria-hidden="true">↗</span>
       </button>
-      <p id="newsletter-consent" className="newsletter-consent">
-        By subscribing, you agree to receive TechBlogsDaily email updates. You can request removal at any time.
-      </p>
       {errorMessage && <p id="newsletter-error" className="form-error" role="alert">{errorMessage}</p>}
     </form>
   );
