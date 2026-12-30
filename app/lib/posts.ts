@@ -10,6 +10,7 @@ export type Post = {
   style: "ai" | "space" | "engineering";
   featured?: boolean;
   imageUrl?: string;
+  author?: string;
   body: string[];
 };
 
