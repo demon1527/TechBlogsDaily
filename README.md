@@ -77,11 +77,11 @@ Firebase Spark Hosting serves static files, not server-rendered React pages. The
 
 **Rebuild and redeploy Hosting after publishing a new article or creating/renaming a topic** so its static route and metadata are generated. Existing pages continue to load their live Firestore content. The admin editor uses a static route with an article ID in the query string, so direct visits and refreshes remain supported.
 
-This static export does not provide request-time SSR or per-request metadata. Article metadata is generated at deployment time; it is refreshed on the next deployment.
+This static export does not provide request-time SSR or per-request metadata. Article metadata is generated at deployment time; it is refreshed on the next deployment. After connecting the Firebase Hosting domain, add the deployed hostname and any custom domain (for example, `techblogs-daily.web.app` and `techblogsdaily.com`) under Firebase Authentication → Settings → Authorized domains so admin sign-in is accepted.
 
 ## Scheduled publishing
 
-GitHub Actions replaces the former Cloudflare cron job. The workflow `.github/workflows/publish-scheduled-articles.yml` runs every five minutes (UTC) and can also be started manually from the GitHub Actions tab.
+GitHub Actions replaces the former Cloudflare cron job. Once this migration is merged into the repository default branch and the required secret is configured, the workflow `.github/workflows/publish-scheduled-articles.yml` runs every five minutes (UTC) and can also be started manually from the GitHub Actions tab.
 
 Configure one repository Actions secret:
 
