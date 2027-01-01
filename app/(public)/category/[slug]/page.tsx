@@ -17,9 +17,12 @@ function titleFromSlug(slug: string) {
 
 // Pre-render current topics. Rebuild the static site after adding or renaming a topic.
 export async function generateStaticParams() {
-  if (!import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) return [];
+  if (import.meta.env.VITE_SKIP_FIREBASE_PRERENDER === "true" || !import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) {
+    return [{ slug: "__static-export-placeholder__" }];
+  }
   const categories = await getCategories();
-  return categories.map((category) => ({ slug: category.slug })).filter((item) => item.slug);
+  const routes = categories.map((category) => ({ slug: category.slug })).filter((item) => item.slug);
+  return routes.length ? routes : [{ slug: "__static-export-placeholder__" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
