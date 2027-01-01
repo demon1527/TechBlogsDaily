@@ -18,6 +18,9 @@ function titleFromSlug(slug: string) {
 // Static Hosting needs a concrete HTML file for every published article.
 // This list is refreshed whenever the Firebase site is rebuilt and deployed.
 export async function generateStaticParams() {
+  // CI can validate the static build without production credentials. The actual
+  // Firebase deployment command must be run with the six VITE_FIREBASE_* values.
+  if (!import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) return [];
   const articles = await getPublishedArticles();
   return articles.map((article) => ({ slug: article.slug })).filter((item) => item.slug);
 }
