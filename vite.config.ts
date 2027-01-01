@@ -1,18 +1,8 @@
 import { defineConfig } from "vite";
 import vinext from "vinext";
-import { cloudflare } from "@cloudflare/vite-plugin";
-import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
 
+// Firebase Hosting serves the static export from /out. No Cloudflare runtime,
+// Workers plugin, image optimizer, or platform-specific bindings are required.
 export default defineConfig({
-  plugins: [
-    vinext({
-      images: { optimizer: imagesOptimizer() },
-    }),
-    cloudflare({
-      viteEnvironment: {
-        name: "rsc",
-        childEnvironments: ["ssr"],
-      },
-    }),
-  ],
+  plugins: [vinext()],
 });
