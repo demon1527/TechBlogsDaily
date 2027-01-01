@@ -32,6 +32,8 @@ npm ci
 npm run dev
 ```
 
+Copy `.env.example` to `.env` in the repository root, then fill in the values from **Firebase Console → Project settings → Your apps → Web app → SDK setup and configuration**. Restart the Vite dev server after changing environment variables. The real `.env` file is ignored by Git and must never be committed.
+
 Set the Firebase client configuration in the Vite environment before running the app:
 
 - `VITE_FIREBASE_API_KEY`
