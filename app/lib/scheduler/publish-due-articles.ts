@@ -236,8 +236,8 @@ async function publishDocument(
 }
 
 /**
- * Called only by the Cloudflare scheduled event. The service-account
- * credential is supplied as a Cloudflare secret and never stored in Firestore
+ * Called by the GitHub Actions scheduled workflow. The service-account
+ * credential is supplied as a GitHub Actions secret and never stored in Firestore
  * or committed to source control.
  */
 export async function publishDueArticles(
