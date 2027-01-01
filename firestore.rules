@@ -8,10 +8,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null && (
         request.auth.token.get('admin', false) == true ||
-        request.auth.uid in [
-          'cZtB7jUCLoMRyTx47qRxOzi4Xhf2',
-          'U5pOqTAD83VFxzU3KWgqGnbsFyW2'
-        ]
+        request.auth.uid in ['cpTWoUKlgHXHk3hRcvCQzWPDqCW2']
       );
     }
 
