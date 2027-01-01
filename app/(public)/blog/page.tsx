@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PublicBlogPage from "../../components/PublicBlogPage";
+import BlogFolders from "../../components/BlogFolders";
 import type { ArticleCursor } from "../../lib/firebase/articles";
 import { SITE_URL } from "../../lib/site";
 
@@ -55,10 +56,13 @@ export default async function BlogIndex({
   const initialPage = hasCursor ? Math.max(2, requestedPage) : 1;
 
   return (
-    <PublicBlogPage
+    <>
+      <BlogFolders />
+      <PublicBlogPage
       initialPage={initialPage}
       afterCursor={afterCursor}
       beforeCursor={beforeCursor}
-    />
+      />
+    </>
   );
 }
