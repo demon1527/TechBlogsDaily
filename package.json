@@ -37,5 +37,8 @@
     "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-techblogsdaily \"node --test tests/firestore.rules.test.mjs\"",
     "build:firebase": "vinext build",
     "deploy:firebase": "npm run build:firebase && npx firebase-tools@16.0.1 deploy --only hosting --project techblogs-daily"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
