@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PublicArticlePage from "../../../components/PublicArticlePage";
 import { SITE_URL } from "../../../lib/site";
+import { getPublishedArticles } from "../../../lib/firebase/articles";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -12,6 +13,13 @@ function titleFromSlug(slug: string) {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+// Static Hosting needs a concrete HTML file for every published article.
+// This list is refreshed whenever the Firebase site is rebuilt and deployed.
+export async function generateStaticParams() {
+  const articles = await getPublishedArticles();
+  return articles.map((article) => ({ slug: article.slug })).filter((item) => item.slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
