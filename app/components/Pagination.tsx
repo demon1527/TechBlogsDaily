@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export default function Pagination({
   current,
   previousHref,
@@ -14,9 +12,9 @@ export default function Pagination({
   return (
     <nav className="pagination" aria-label="Pagination">
       {previousHref ? (
-        <Link href={previousHref} className="page-step">
+        <a href={previousHref} className="page-step">
           &larr; Previous
-        </Link>
+        </a>
       ) : (
         <span className="page-step disabled">&larr; Previous</span>
       )}
@@ -26,9 +24,9 @@ export default function Pagination({
       </span>
 
       {nextHref ? (
-        <Link href={nextHref} className="page-step">
+        <a href={nextHref} className="page-step">
           Next &rarr;
-        </Link>
+        </a>
       ) : (
         <span className="page-step disabled">Next &rarr;</span>
       )}
