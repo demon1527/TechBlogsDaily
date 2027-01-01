@@ -10,7 +10,7 @@ import {
   serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
 
-const ADMIN_UID = "cZtB7jUCLoMRyTx47qRxOzi4Xhf2";
+const ADMIN_UID = "cpTWoUKlgHXHk3hRcvCQzWPDqCW2";
 let env, anon, user, admin, claimAdmin;
 
 const article = (extra = {}) => ({
