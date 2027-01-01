@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PublicCategoryRoute from "../../../components/PublicCategoryRoute";
 import { SITE_URL } from "../../../lib/site";
+import { getCategories } from "../../../lib/firebase/categories";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -12,6 +13,12 @@ function titleFromSlug(slug: string) {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+// Pre-render current topics. Rebuild the static site after adding or renaming a topic.
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  return categories.map((category) => ({ slug: category.slug })).filter((item) => item.slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
