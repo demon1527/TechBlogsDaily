@@ -255,7 +255,7 @@ export default function AdminArticlesPage() {
                     <td>
                       <div className="tp-article-actions">
                         <Link
-                          href={`/admin/articles/${article.id}`}
+                          href={`/admin/articles/edit?id=${encodeURIComponent(article.id)}`}
                           className="tp-admin-view"
                         >
                           Edit
