@@ -28,8 +28,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vinext build",
-    "start": "vinext start",
-    "preview": "npm run build && vite preview --outDir out",
+    "start": "vite preview --outDir out",
+    "preview": "npm run build && npm run start",
     "deploy": "npm run build && npx firebase-tools@16.0.1 deploy --only hosting",
     "deploy:hosting": "npm run deploy",
     "typecheck": "tsc --noEmit",
