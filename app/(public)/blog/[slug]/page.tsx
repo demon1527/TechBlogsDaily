@@ -20,9 +20,12 @@ function titleFromSlug(slug: string) {
 export async function generateStaticParams() {
   // CI can validate the static build without production credentials. The actual
   // Firebase deployment command must be run with the six VITE_FIREBASE_* values.
-  if (!import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) return [];
+  if (import.meta.env.VITE_SKIP_FIREBASE_PRERENDER === "true" || !import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) {
+    return [{ slug: "__static-export-placeholder__" }];
+  }
   const articles = await getPublishedArticles();
-  return articles.map((article) => ({ slug: article.slug })).filter((item) => item.slug);
+  const routes = articles.map((article) => ({ slug: article.slug })).filter((item) => item.slug);
+  return routes.length ? routes : [{ slug: "__static-export-placeholder__" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
