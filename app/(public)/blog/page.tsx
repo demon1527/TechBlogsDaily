@@ -59,9 +59,9 @@ export default async function BlogIndex({
     <>
       <BlogFolders />
       <PublicBlogPage
-      initialPage={initialPage}
-      afterCursor={afterCursor}
-      beforeCursor={beforeCursor}
+        initialPage={initialPage}
+        afterCursor={afterCursor}
+        beforeCursor={beforeCursor}
       />
     </>
   );
