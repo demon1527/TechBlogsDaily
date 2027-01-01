@@ -27,13 +27,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vinext build",
+    "build": "npm run build:firebase",
     "start": "vite preview --outDir out",
-    "preview": "npm run build && npm run start",
-    "deploy": "npm run build && npx firebase-tools@16.0.1 deploy --only hosting",
+    "preview": "npm run build:firebase && npm run start",
+    "deploy": "npm run deploy:firebase",
     "deploy:hosting": "npm run deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/security.test.mjs tests/scheduler.test.mjs",
-    "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-techblogsdaily \"node --test tests/firestore.rules.test.mjs\""
+    "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-techblogsdaily \"node --test tests/firestore.rules.test.mjs\"",
+    "build:firebase": "vinext build",
+    "deploy:firebase": "npm run build:firebase && npx firebase-tools@16.0.1 deploy --only hosting --project techblogs-daily"
   }
 }
