@@ -1,10 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "./lib/site";
+import { getPublishedArticles } from "./lib/firebase/articles";
+import { getCategories } from "./lib/firebase/categories";
 
-export const revalidate = 3600;
-
-// Keep the sitemap independent of the browser Firebase SDK. Dynamic article
-// and category links are discoverable through the public site navigation.
 const sitemapEntries: MetadataRoute.Sitemap = [
   { url: SITE_URL + "/", changeFrequency: "daily", priority: 1 },
   { url: SITE_URL + "/blog", changeFrequency: "daily", priority: 0.9 },
@@ -18,6 +16,28 @@ const sitemapEntries: MetadataRoute.Sitemap = [
   { url: SITE_URL + "/terms-conditions", changeFrequency: "yearly", priority: 0.2 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return sitemapEntries;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!import.meta.env.VITE_FIREBASE_API_KEY || !import.meta.env.VITE_FIREBASE_PROJECT_ID) {
+    return sitemapEntries;
+  }
+
+  const [articles, categories] = await Promise.all([
+    getPublishedArticles(),
+    getCategories(),
+  ]);
+
+  return [
+    ...sitemapEntries,
+    ...articles.map((article) => ({
+      url: SITE_URL + "/blog/" + encodeURIComponent(article.slug),
+      lastModified: article.updatedAt ?? article.publishedAt ?? undefined,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    ...categories.map((category) => ({
+      url: SITE_URL + "/category/" + encodeURIComponent(category.slug),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+  ];
 }
