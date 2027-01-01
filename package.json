@@ -4,7 +4,6 @@
   "private": true,
   "packageManager": "npm",
   "dependencies": {
-    "@vinext/cloudflare": "1.5.1",
     "dompurify": "3.5.1",
     "firebase": "13.5.1",
     "react": "19.3.1",
@@ -13,7 +12,6 @@
     "vinext": "1.4.9"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.2.0",
     "@firebase/rules-unit-testing": "6.0.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
@@ -21,7 +19,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitejs/plugin-rsc": "0.5.41",
-    "cf": "1.2.0",
     "jsdom": "27.4.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
@@ -30,11 +27,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
-    "start": "vite preview",
-    "deploy": "vinext-cloudflare deploy",
-    "preview": "npm run build && npm run start --",
-    "cf-typegen": "cf workers types",
+    "build": "vinext build",
+    "start": "vinext start",
+    "preview": "npm run build && vite preview --outDir out",
+    "deploy": "npm run build && npx firebase-tools@16.0.1 deploy --only hosting",
+    "deploy:hosting": "npm run deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/security.test.mjs tests/scheduler.test.mjs",
     "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-techblogsdaily \"node --test tests/firestore.rules.test.mjs\""
