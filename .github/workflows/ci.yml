@@ -22,4 +22,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:rules
-      - run: npm run build
+      - name: Validate Firebase static export
+        env:
+          VITE_FIREBASE_API_KEY: ci-build-placeholder
+          VITE_FIREBASE_AUTH_DOMAIN: ci-build-placeholder.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: ci-build-placeholder
+          VITE_FIREBASE_STORAGE_BUCKET: ci-build-placeholder.firebasestorage.app
+          VITE_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          VITE_FIREBASE_APP_ID: "1:000000000000:web:000000000000000000000000"
+          VITE_SKIP_FIREBASE_PRERENDER: "true"
+        run: npm run build
