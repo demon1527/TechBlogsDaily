@@ -1,15 +1,15 @@
 # TechBlogsDaily
 
-TechBlogsDaily is a technology, science and innovation publication built with React, TypeScript, Vinext, Vite, Firebase Authentication/Firestore, and Cloudflare Workers.
+TechBlogsDaily is a technology, science and innovation publication built with React 19, TypeScript, Vinext, Vite, Firebase Authentication and Cloud Firestore.
 
 ## Stack
 
 - React 19 and TypeScript
-- Vinext App Router on Vite
+- Vinext App Router and Vite
 - Tailwind CSS 4
 - Firebase Authentication and Cloud Firestore
-- Cloudflare Workers and Cloudflare Images
-- DOMPurify for article HTML sanitization
+- Firebase Hosting (static export; Spark-compatible)
+- GitHub Actions for scheduled article publishing
 
 ## Project structure
 
@@ -18,8 +18,8 @@ TechBlogsDaily is a technology, science and innovation publication built with Re
 - `app/components/` — shared public components
 - `app/lib/firebase/` — Firebase configuration and data access
 - `app/lib/security/` — HTML and URL validation
-- `app/lib/scheduler/` — scheduled article publishing
-- `worker/index.ts` — Vinext fetch handler plus Cloudflare scheduled-event handler
+- `app/lib/scheduler/` — scheduled publishing through Firestore REST
+- `scripts/publish-due-articles.mjs` — GitHub Actions scheduler entry point
 - `firestore.rules` — Firestore security boundary
 - `firestore.indexes.json` — composite indexes for public article queries
 
@@ -28,13 +28,14 @@ TechBlogsDaily is a technology, science and innovation publication built with Re
 Use Node.js 24 or newer.
 
 ```bash
-npm ci
+npm install
+cp .env.example .env
 npm run dev
 ```
 
-Copy `.env.example` to `.env` in the repository root, then fill in the values from **Firebase Console → Project settings → Your apps → Web app → SDK setup and configuration**. Restart the Vite dev server after changing environment variables. The real `.env` file is ignored by Git and must never be committed.
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Set the Firebase client configuration in the Vite environment before running the app:
+Fill the six `VITE_FIREBASE_*` values in `.env` from Firebase Console → Project settings → Your apps → Web app. Restart Vite after changing environment variables. The real `.env` file is ignored by Git and must never be committed.
 
 - `VITE_FIREBASE_API_KEY`
 - `VITE_FIREBASE_AUTH_DOMAIN`
@@ -47,6 +48,52 @@ Set `NEXT_PUBLIC_ADSENSE_CLIENT` only when the AdSense publisher ID is available
 
 The canonical production URL is centralized in `app/lib/site.ts`. Update `SITE_URL` there if the production domain changes.
 
+## Firebase Hosting deployment (Spark)
+
+The app is exported to static files in `out/`. Firebase Hosting serves those files from its global CDN; the browser uses Firebase Authentication and Firestore directly. No Cloudflare account, Worker, Pages project, Images binding, or Cloudflare secret is required.
+
+1. Confirm the Firebase project selected in the CLI is `techblogs-daily`.
+2. Ensure the six Firebase web configuration values are present in the local `.env`.
+3. Install dependencies with `npm install`.
+4. Build and deploy:
+
+```bash
+npm run deploy
+```
+
+The deploy script runs a fresh static export and deploys only Firebase Hosting to `techblogs-daily`. To preview the static export locally, run `npm run preview`.
+
+Firebase configuration is in `firebase.json`; the Hosting document root is `out/`. The Firestore rules and indexes remain configured alongside Hosting and are not redeployed by the Hosting-only command.
+
+To deploy rules or indexes separately after reviewing the changes:
+
+```bash
+npx firebase-tools@16.0.1 deploy --only firestore:rules,firestore:indexes --project techblogs-daily
+```
+
+### Dynamic article and topic pages
+
+Firebase Spark Hosting serves static files, not server-rendered React pages. The build queries Firestore for published article slugs and current topic slugs and generates a static HTML page for each one. The existing browser-side Firestore queries still load the live article/category data and the admin CMS remains connected to the same Firebase project.
+
+**Rebuild and redeploy Hosting after publishing a new article or creating/renaming a topic** so its static route and metadata are generated. Existing pages continue to load their live Firestore content. The admin editor uses a static route with an article ID in the query string, so direct visits and refreshes remain supported.
+
+This static export does not provide request-time SSR or per-request metadata. Article metadata is generated at deployment time; it is refreshed on the next deployment.
+
+## Scheduled publishing
+
+GitHub Actions replaces the former Cloudflare cron job. The workflow `.github/workflows/publish-scheduled-articles.yml` runs every five minutes (UTC) and can also be started manually from the GitHub Actions tab.
+
+Configure one repository Actions secret:
+
+- Name: `FIREBASE_SERVICE_ACCOUNT`
+- Value: the complete JSON key for a dedicated Google Cloud service account for the `techblogs-daily` Firebase project.
+
+Grant that service account only the Firestore data permissions needed to query and update scheduled article documents (for example, `roles/datastore.user`). Keep the JSON private: never commit it, place it in `.env`, or paste its private key into chat. GitHub Actions passes the secret directly to the publishing job.
+
+The scheduler publishes due Firestore articles whose status is `scheduled` and whose `scheduledAt` timestamp has passed. It processes at most 50 per run and uses an update-time precondition so it does not overwrite a concurrent admin reschedule/cancel action. Failed items are reported and retried on the next run.
+
+The scheduler changes Firestore content but does not itself rebuild the static website. After scheduled articles become published, run `npm run deploy` to generate and deploy their public static pages.
+
 ## Verification
 
 ```bash
@@ -56,35 +103,7 @@ npm run test:rules
 npm run build
 ```
 
-The Firestore rules tests use the Firebase Emulator and require Java 25. CI runs these checks on Node 24.
-
-## Firebase setup and deployment
-
-Review the current Firebase Console rules and indexes before deploying. Deploying replaces the existing rules and indexes for the selected project.
-
-```bash
-npx firebase-tools@16.0.1 deploy --only firestore:rules,firestore:indexes --project <firebase-project-id>
-```
-
-The public article queries use composite indexes declared in `firestore.indexes.json`. Deploy those indexes before relying on the paginated blog, article metadata, featured, category, and sitemap queries.
-
-## Scheduled publishing
-
-The Cloudflare Worker runs the scheduled publishing job every five minutes (UTC). It publishes due Firestore articles whose status is `scheduled` and whose `scheduledAt` timestamp has passed.
-
-The scheduler uses the Firestore REST API with a Google service-account credential. It does not use a Firebase client-side admin bypass.
-
-Before enabling scheduled publishing in the deployed Worker:
-
-1. Create a dedicated Google Cloud service account for the Firebase project.
-2. Grant it the minimum Firestore data access role required to query and update article documents (for example, Cloud Datastore User / `roles/datastore.user`).
-3. Create a JSON key for that service account and keep it private.
-4. In Cloudflare Dashboard, open the `techblogsdaily` Worker, go to **Settings → Variables and Secrets**, and add a **Secret** named `FIREBASE_SERVICE_ACCOUNT`.
-5. Paste the complete service-account JSON as the secret value, then deploy the Worker.
-
-Never commit the service-account JSON or paste its private key into GitHub source files. The scheduler processes at most 50 due articles per invocation, uses an update-time precondition to avoid overwriting a concurrent admin reschedule/cancel action, and retries remaining due items on the next run.
-
-For local scheduled-event testing, use a local `.dev.vars` file containing `FIREBASE_SERVICE_ACCOUNT`. Do not commit that file.
+The Firestore rules tests use the Firebase Emulator and require Java. CI uses Node 24.
 
 ## Admin access
 
@@ -105,17 +124,14 @@ A test checks that the lists remain synchronized. The rules also support the Fir
 - Do not add user-submitted HTML or external embed code to the allowed sanitizer tags without a security review.
 - The admin browser guard is for navigation and user experience; Firestore rules are the actual data permission boundary.
 
-
 ## Admin CMS modules
 
-- **Authors:** administrator-managed author profiles. Their names appear as suggestions in the article editor; articles currently retain the selected author display name.
-- **Media:** an HTTPS image-reference library that can be used from the article editor. It stores URLs and alt text; it does not upload image binaries.
-- **Newsletter:** stores subscriber email addresses privately in Firestore, prevents repeat signups through a deterministic email hash document ID, and supports admin unsubscribe/reactivate/delete actions. Newsletter campaign delivery is not connected to an email provider yet.
+- **Authors:** administrator-managed author profiles. Their names appear as suggestions in the article editor; articles retain the selected author display name.
+- **Media:** an HTTPS image-reference library for the article editor. It stores URLs and alt text; it does not upload image binaries.
+- **Newsletter:** stores subscriber email addresses privately in Firestore and supports admin unsubscribe/reactivate/delete actions. Newsletter campaign delivery is not connected to an email provider.
 - **Advertisements:** manages named AdSense placements. Configure a valid publisher ID and ad slot ID, and enable a placement only after the AdSense account and units are approved.
-- **Settings:** controls the public contact email, footer tagline, newsletter visibility and global advertising visibility. Public components receive updates through a Firestore settings subscription.
+- **Settings:** controls the public contact email, footer tagline, newsletter visibility and global advertising visibility.
 - **Activity:** displays recent administrator actions. Activity records are private and append-only.
-
-The Firestore rules include separate permissions for authors, media, newsletter subscribers, ad placements, site settings and administrator activity. Run the rules emulator tests before deploying rule changes.
 
 ## Contact and advertising
 
@@ -125,12 +141,12 @@ Ad placements are represented by `app/components/AdSlot.tsx`. Configure the AdSe
 
 ## Paid article submissions
 
-The public `/submit-article` page accepts original article applications. Submissions are stored as plain text in the private `articleSubmissions` collection and are visible only to administrators. The admin Submissions page supports review statuses and internal notes.
+The public `/submit-article` page accepts original article applications. Submissions are stored as plain text in the private `articleSubmissions` collection and are visible only to administrators.
 
 - Submission does not guarantee acceptance or publication.
 - Pricing and publishing terms are agreed with the applicant separately before payment or publication.
 - Payment confirmation is manual; no payment processor or checkout is integrated.
-- Marking an application as paid does not publish it. An administrator must create and publish the article separately.
+- Marking an application as paid does not publish the article. An administrator must create and publish the article separately.
 - The submission form does not collect card or banking information.
 
 ## Public navigation and theme
